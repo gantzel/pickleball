@@ -198,7 +198,7 @@ export function ratingStateMessage(s: RatingState): string {
     case "RESTRICTED":
       return "DUPR har begrænset din konto, så den ikke kan bruges til ratede træninger lige nu. Kontakt DUPR's support for at få den åbnet.";
     case "NO_RATING":
-      return "DUPR har endnu ingen rating for dig. Spil registrerede kampe for at få en rating.";
+      return "DUPR har endnu ingen rating for dig.";
     case "STALE":
       return "Din rating er ikke blevet opdateret for nylig og skal synkroniseres igen.";
   }
