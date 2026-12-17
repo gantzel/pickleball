@@ -126,3 +126,12 @@ Re-running is safe (files already present are skipped). For the database driver 
 **Email:** change `SMTP_URL` and `MAIL_FROM`.
 
 **Nothing else is provider-specific.** `vercel.json` is simply ignored elsewhere.
+
+
+## Domain
+
+Production runs on **https://www.copenhagenpickleballcollective.dk** (registered at my.host, Dec 2026).
+The apex `copenhagenpickleballcollective.dk` redirects (308) to www. DNS at my.host: `A @ 216.198.79.1` and
+`CNAME www <project>.vercel-dns-017.com.` (exact value under Vercel › Domains). MX/SPF/DMARC records from my.host
+are left in place. `APP_URL` and `BETTER_AUTH_URL` point at the www address. After a domain change, re-register the
+DUPR webhook (Admin › DUPR-synk).
