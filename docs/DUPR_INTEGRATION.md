@@ -51,6 +51,10 @@ Switching from mock to live makes mock links show as "not verifiable" until memb
 - [x] Tested on UAT (9 Nov 2026): SSO link, identity check, entitlements, rating fetch (NR), subscribe, webhook handshake. RATING_SEED not yet observed.
 - [ ] Review request to tech@mydupr.com (Client ID in the subject): platform URL, test accounts, compliance summary with test steps. Review takes up to 10 business days.
 
+## Platform address
+
+Production: **https://www.copenhagenpickleballcollective.dk** (from 17 Dec 2026; the old pickleball-azure.vercel.app redirects there). The RATING webhook was re-registered on the new address the same day. Tell DUPR the new address when requesting production keys.
+
 ## Club
 
 DUPR club **Pickleball Denmark**, Copenhagen, club ID **4826145949** (production). UAT test club: ID **6950184363** (uat.dupr.gg/dashboard/browse/clubs/6950184363), director = UAT test account 1; club admin needs a password reset and MFA first. The platform does not use DUPR clubs yet. DUPR contacts: tech@mydupr.com (API), clubs@mydupr.com, support@mydupr.com.
