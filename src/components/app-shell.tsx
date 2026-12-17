@@ -8,6 +8,7 @@ import { Avatar } from "./avatar";
 import { Logo } from "./logo";
 import { BottomNav, TopNav, type NavItem } from "./nav-links";
 import { Toaster } from "./toaster";
+import { UserMenu } from "./user-menu";
 
 export async function AppShell({ user, children }: { user: CurrentUser; children: React.ReactNode }) {
   const [{ n }] = await db
@@ -50,9 +51,9 @@ export async function AppShell({ user, children }: { user: CurrentUser; children
                 </span>
               )}
             </Link>
-            <Link href="/profil" className="rounded-full" aria-label="Din profil">
+            <UserMenu name={user.name} email={user.email}>
               <Avatar name={user.name} avatarKey={user.avatarKey} size={36} />
-            </Link>
+            </UserMenu>
           </div>
         </div>
       </header>

@@ -1,4 +1,3 @@
-import { LogoutButton } from "@/components/logout-button";
 import Link from "next/link";
 import { PageHeader } from "@/components/app-shell";
 import { SyncButton } from "@/components/sync-button";
@@ -44,7 +43,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
 
   return (
     <div className="mx-auto max-w-3xl space-y-8">
-      <PageHeader title="Profil" intro={user.email} actions={<LogoutButton />} />
+      <PageHeader title="Profil" intro={user.email} />
       {sp.velkommen && (
         <p role="status" className="rounded-[12px] bg-court-soft p-4 font-medium text-court">
           Din e-mail er bekræftet, og din konto er klar. Næste skridt er at koble din DUPR-profil til herunder.
