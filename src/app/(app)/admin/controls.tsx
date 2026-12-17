@@ -498,7 +498,7 @@ export function TestSessionsPanel({ count }: { count: number }) {
     <section className="panel mb-6 border-dashed p-5">
       <h2 className="text-lg font-bold">Testtræninger</h2>
       <p className="mt-1 max-w-[62ch] text-sm text-muted">
-        Opret testtræninger på alle hold de næste tre uger for at afprøve platformen. De er mærket TEST, kan bookes som rigtige træninger og slettes alle med ét klik — også deres bookinger. Rigtige træninger røres ikke.
+        Opret testtræninger på alle hold det næste år (to om måneden pr. hold) for at afprøve platformen. De er mærket TEST, kan bookes som rigtige træninger og slettes alle med ét klik — også deres bookinger. Rigtige træninger røres ikke.
       </p>
       <div className="mt-3 flex flex-wrap items-center gap-3">
         {count === 0 ? (

@@ -147,6 +147,8 @@ export async function applyStandardStructure(actor: Actor) {
 // the platform before launch, and remove them all again with one click.
 
 const TEST_PREFIX = "TEST – ";
+/** Fortnightly rounds: 26 cover the coming year. */
+const TEST_ROUNDS = 26;
 const TEST_HOURS: Record<string, [number, number]> = { LEVEL: [18, 0], SOCIAL: [19, 30], JUNIOR: [16, 30], EVENT: [13, 0] };
 
 /** A Copenhagen wall-clock time `days` from today, as a Date. */
@@ -169,18 +171,22 @@ export async function createTestSessions(actor: Actor, now = new Date()) {
   if (!programmes.length) throw new DomainError("CONFLICT", "Opret klubbens hold først (Admin → Hold).");
   if ((await countTestSessions()) > 0) throw new DomainError("CONFLICT", "Der findes allerede testtræninger. Slet dem først, hvis du vil starte forfra.");
 
+  // Two per programme a month for the coming year: every other week, on the
+  // programme's own weekday, alternating weeks so the calendar stays even.
+  // Programmes that require DUPR+ keep their own hand-made sessions.
   const rows: (typeof trainingSession.$inferInsert)[] = [];
-  for (let week = 0; week < 3; week++) {
-    programmes.forEach((p, i) => {
+  const spread = programmes.filter((p) => !p.requiresDuprPremium);
+  for (let round = 0; round < TEST_ROUNDS; round++) {
+    spread.forEach((p, i) => {
       const [h, m] = TEST_HOURS[p.kind] ?? [18, 0];
-      const startsAt = copenhagenAt(1 + week * 7 + (i % 7), h, m, now);
+      const startsAt = copenhagenAt(1 + round * 14 + (i % 2) * 7 + (i % 7), h, m, now);
       const isEvent = p.kind === "EVENT";
-      // Week 1's event has its own rating requirement; week 0's social play is tiny, to try the waitlist.
-      const eventLimits = isEvent && week === 1 ? { minRating: 3.0, maxRating: 3.999 } : { minRating: null, maxRating: null };
-      const capacity = p.kind === "SOCIAL" && week === 0 ? 2 : p.kind === "SOCIAL" ? 20 : p.kind === "JUNIOR" ? 10 : isEvent ? 16 : 12;
+      // Round 1's event has its own rating requirement; round 0's social play is tiny, to try the waitlist.
+      const eventLimits = isEvent && round === 1 ? { minRating: 3.0, maxRating: 3.999 } : { minRating: null, maxRating: null };
+      const capacity = p.kind === "SOCIAL" && round === 0 ? 2 : p.kind === "SOCIAL" ? 20 : p.kind === "JUNIOR" ? 10 : isEvent ? 16 : 12;
       rows.push({
-        title: `${TEST_PREFIX}${p.name}${isEvent && week === 1 ? " (3.0–3.99)" : ""}`,
-        focus: p.kind === "LEVEL" ? ["Serv og retur", "Dinks og resets", "Tredjeslag", "Overgangszonen"][week % 4] : null,
+        title: `${TEST_PREFIX}${p.name}${isEvent && round === 1 ? " (3.0–3.99)" : ""}`,
+        focus: p.kind === "LEVEL" ? ["Serv og retur", "Dinks og resets", "Tredjeslag", "Overgangszonen"][round % 4] : null,
         description: "Testtræning til afprøvning af platformen. Den er ikke rigtig og slettes inden lancering.",
         levelId: p.id,
         startsAt,

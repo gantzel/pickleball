@@ -119,18 +119,21 @@ describe("test sessions", () => {
     await applyStandardStructure(admin);
     const real = await openSession(48, { title: "Rigtig træning" });
 
-    expect(await createTestSessions(admin)).toBe(21); // 7 programmes × 3 weeks
-    expect(await countTestSessions()).toBe(21);
+    expect(await createTestSessions(admin)).toBe(182); // 7 programmes × 26 fortnights
+    expect(await countTestSessions()).toBe(182);
     await expect(createTestSessions(admin)).rejects.toMatchObject({ code: "CONFLICT" });
     const tests = await db.select().from(trainingSession).where(eq(trainingSession.isDemo, true));
     expect(tests.every((t) => t.title.startsWith("TEST – ") && t.status === "PUBLISHED" && t.startsAt > new Date())).toBe(true);
+    const last = Math.max(...tests.map((t) => t.startsAt.getTime()));
+    expect(last - Date.now()).toBeGreaterThan(330 * 86_400_000); // spread over the coming year
+    expect(last - Date.now()).toBeLessThan(366 * 86_400_000);
 
     const social = tests.find((t) => t.title === "TEST – Social Play" && t.capacity === 20)!;
     await bookSession(m, social.id);
     await bookSession(m, real.id);
 
     await expect(deleteTestSessions(m)).rejects.toMatchObject({ code: "FORBIDDEN" });
-    expect(await deleteTestSessions(admin)).toBe(21);
+    expect(await deleteTestSessions(admin)).toBe(182);
     expect(await countTestSessions()).toBe(0);
     const left = await db.select().from(booking).where(eq(booking.userId, m.id));
     expect(left.map((b) => b.sessionId)).toEqual([real.id]); // real session and its booking untouched
