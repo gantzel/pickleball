@@ -135,3 +135,7 @@ The apex `copenhagenpickleballcollective.dk` redirects (308) to www. DNS at my.h
 `CNAME www <project>.vercel-dns-017.com.` (exact value under Vercel › Domains). MX/SPF/DMARC records from my.host
 are left in place. `APP_URL` and `BETTER_AUTH_URL` point at the www address. After a domain change, re-register the
 DUPR webhook (Admin › DUPR-synk).
+
+### Mail sender
+
+Brevo has `copenhagenpickleballcollective.dk` authenticated (Brevo code TXT on the apex plus CNAMEs `brevo1._domainkey` / `brevo2._domainkey` at my.host; the existing DMARC `p=reject` passes via DKIM). `MAIL_FROM=noreply@copenhagenpickleballcollective.dk` since 17 Dec 2026.
