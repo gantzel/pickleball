@@ -12,7 +12,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
     <div className="grid min-h-dvh lg:grid-cols-[1fr_minmax(0,560px)]">
       <aside aria-hidden="true" className="relative hidden overflow-hidden bg-court lg:block">
         <p className="absolute left-16 right-16 top-16 z-10 max-w-md font-[family-name:var(--font-display)] text-3xl font-bold leading-tight text-white">
-          Træn med spillere på dit niveau. Din DUPR-rating viser vejen.
+          Play your level. Find your crew.
         </p>
         <CourtArt className="absolute left-1/2 top-[22%] aspect-square w-[max(70dvh,min(100%,95dvh))] -translate-x-1/2" />
       </aside>
