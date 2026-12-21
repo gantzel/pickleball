@@ -27,6 +27,7 @@
     "date-fns-tz": "^3.2.0",
     "drizzle-orm": "^0.45.4",
     "next": "15.5.28",
+    "next-intl": "^4.17.4",
     "nodemailer": "^10.2.1",
     "pg": "^8.23.1",
     "react": "19.1.0",

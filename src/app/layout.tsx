@@ -1,18 +1,35 @@
+import { getT } from "@/lib/i18n-react";
 import type { Metadata, Viewport } from "next";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale } from "next-intl/server";
+import { AmbientLocale } from "@/components/ambient-locale";
+import { setAmbientLocale } from "@/lib/ambient-locale";
+import { isLocale } from "@/lib/i18n";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  title: { default: "Copenhagen Pickleball Collective", template: "%s — Copenhagen Pickleball Collective" },
-  description: "Book træninger, der passer til din DUPR-rating.",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return {
+    title: { default: "Copenhagen Pickleball Collective", template: "%s — Copenhagen Pickleball Collective" },
+    description: t("Book træninger, der passer til din DUPR-rating."),
+    robots: { index: false, follow: false },
+  };
+}
 
 export const viewport: Viewport = { themeColor: "#1f5c4a", width: "device-width", initialScale: 1 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const l = await getLocale();
+  const locale = isLocale(l) ? l : "da";
+  setAmbientLocale(locale);
   return (
-    <html lang="da">
-      <body className="min-h-dvh antialiased">{children}</body>
+    <html lang={locale}>
+      <body className="min-h-dvh antialiased">
+        <NextIntlClientProvider locale={locale}>
+          <AmbientLocale locale={locale} />
+          {children}
+        </NextIntlClientProvider>
+      </body>
     </html>
   );
 }

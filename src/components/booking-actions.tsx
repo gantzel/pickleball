@@ -1,4 +1,5 @@
 "use client";
+import { useT, at } from "@/lib/i18n-react";
 
 import { useState, useTransition } from "react";
 import { bookingAction, type BookingAction } from "@/app/actions/member";
@@ -9,6 +10,7 @@ type Code = "AVAILABLE" | "FULL_WAITLIST" | "OFFERED" | "WAITLISTED" | "BOOKED" 
 
 /** Booking controls. The server re-checks every rule; this only picks which buttons to show. */
 export function BookingActions({ sessionId, code, compact = false, full = false, childId = null, childName }: { sessionId: string; code: Code; compact?: boolean; full?: boolean; childId?: string | null; childName?: string }) {
+  const t = useT();
   const [pending, start] = useTransition();
   const [result, setResult] = useState<ActionResult | null>(null);
   const [confirming, setConfirming] = useState(false);
@@ -18,7 +20,7 @@ export function BookingActions({ sessionId, code, compact = false, full = false,
       setConfirming(false);
       const r = await bookingAction(sessionId, a, childId);
       setResult(r.ok ? null : r);
-      if (r.message) toast(r.ok, r.message);
+      if (r.message) toast(r.ok, t(r.message));
     });
 
   const size = full ? "btn w-full" : compact ? "btn" : "btn w-full sm:w-auto";
@@ -27,36 +29,36 @@ export function BookingActions({ sessionId, code, compact = false, full = false,
   if (code === "AVAILABLE") {
     controls = (
       <button className={`${size} btn-primary`} disabled={pending} onClick={() => run("book")}>
-        {pending ? "Booker…" : childName ? `Book plads til ${childName}` : "Book plads"}
+        {pending ? t("Booker…") : childName ? t(`Book plads til ${childName}`) : t("Book plads")}
       </button>
     );
   } else if (code === "FULL_WAITLIST") {
     controls = (
       <button className={`${size} btn-secondary`} disabled={pending} onClick={() => run("waitlist")}>
-        {pending ? "Skriver op…" : childName ? `Skriv ${childName} på ventelisten` : "Skriv mig på ventelisten"}
+        {pending ? t("Skriver op…") : childName ? t(`Skriv ${childName} på ventelisten`) : t("Skriv mig på ventelisten")}
       </button>
     );
   } else if (code === "OFFERED") {
     controls = (
       <div className="flex flex-wrap gap-2">
         <button className={`${size} btn-primary`} disabled={pending} onClick={() => run("accept")}>
-          Tag pladsen
+          {t("Tag pladsen")}
         </button>
         <button className={`${size} btn-ghost`} disabled={pending} onClick={() => run("cancel")}>
-          Afslå
+          {t("Afslå")}
         </button>
       </div>
     );
   } else if (code === "BOOKED" || code === "WAITLISTED") {
-    const label = code === "BOOKED" ? "Afmeld" : "Forlad ventelisten";
+    const label = code === "BOOKED" ? at("Afmeld") : at("Forlad ventelisten");
     controls = confirming ? (
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm text-muted">{code === "BOOKED" ? (childName ? `Afmeld ${childName}s plads?` : "Afmeld din plads?") : "Forlad ventelisten?"}</span>
+        <span className="text-sm text-muted">{code === "BOOKED" ? (childName ? t(`Afmeld ${childName}s plads?`) : t("Afmeld din plads?")) : t("Forlad ventelisten?")}</span>
         <button className="btn btn-danger" disabled={pending} onClick={() => run("cancel")}>
-          {pending ? "Afmelder…" : `Ja, ${label.toLowerCase()}`}
+          {pending ? t("Afmelder…") : t(`Ja, ${label.toLowerCase()}`)}
         </button>
         <button className="btn btn-ghost" disabled={pending} onClick={() => setConfirming(false)}>
-          Fortryd
+          {t("Fortryd")}
         </button>
       </div>
     ) : (
@@ -70,7 +72,7 @@ export function BookingActions({ sessionId, code, compact = false, full = false,
     <div className={`flex flex-col items-stretch gap-1 ${full ? "" : "sm:items-end"}`}>
       {controls}
       <p role="status" aria-live="polite" className={`text-sm font-medium ${result?.ok ? "text-court" : "text-alert"}`}>
-        {result?.message ?? ""}
+        {result?.message ? t(result.message) : ""}
       </p>
     </div>
   );

@@ -1,0 +1,1 @@
+ALTER TABLE "user" ADD COLUMN "locale" text DEFAULT 'da' NOT NULL;

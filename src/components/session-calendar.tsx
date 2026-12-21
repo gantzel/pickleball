@@ -1,4 +1,6 @@
 "use client";
+import { dateFormatter } from "@/lib/format";
+import { useT, at } from "@/lib/i18n-react";
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -29,8 +31,8 @@ const TONE: Record<CalendarItem["tone"], string> = {
 };
 
 const WEEKDAYS = ["Man", "Tir", "Ons", "Tor", "Fre", "Lør", "Søn"];
-const monthFmt = new Intl.DateTimeFormat("da-DK", { month: "long", year: "numeric", timeZone: "UTC" });
-const longDayFmt = new Intl.DateTimeFormat("da-DK", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+const monthFmt = { format: (d: Date) => dateFormatter({ month: "long", year: "numeric", timeZone: "UTC" }).format(d) };
+const longDayFmt = { format: (d: Date) => dateFormatter({ weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(d) };
 
 // All date maths on UTC midnights of club-local dates, so time zones never shift a day.
 const parse = (d: string) => new Date(`${d}T00:00:00Z`);
@@ -67,6 +69,7 @@ export function SessionCalendar({
   /** Earliest month that can be shown (default: the current month). */
   minMonth?: string;
 }) {
+  const t = useT();
   const byDay = useMemo(() => {
     const m = new Map<string, CalendarItem[]>();
     for (const it of items) m.set(it.day, [...(m.get(it.day) ?? []), it]);
@@ -92,10 +95,10 @@ export function SessionCalendar({
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 className="text-xl font-bold" aria-live="polite">{cap(monthFmt.format(parse(`${month}-01`)))}</h2>
         <div className="flex gap-2">
-          <button type="button" className="btn btn-secondary min-h-[40px] px-3" onClick={() => go(-1)} disabled={month <= earliest} aria-label="Forrige måned">
+          <button type="button" className="btn btn-secondary min-h-[40px] px-3" onClick={() => go(-1)} disabled={month <= earliest} aria-label={t("Forrige måned")}>
             ‹
           </button>
-          <button type="button" className="btn btn-secondary min-h-[40px] px-3" onClick={() => go(1)} disabled={month >= lastMonth} aria-label="Næste måned">
+          <button type="button" className="btn btn-secondary min-h-[40px] px-3" onClick={() => go(1)} disabled={month >= lastMonth} aria-label={t("Næste måned")}>
             ›
           </button>
         </div>
@@ -104,7 +107,7 @@ export function SessionCalendar({
       <div className="panel overflow-hidden p-0">
         <div className="grid grid-cols-7 border-b border-line bg-paper text-center text-xs font-semibold text-muted">
           {WEEKDAYS.map((w) => (
-            <div key={w} className="py-2">{w}</div>
+            <div key={w} className="py-2">{t(w)}</div>
           ))}
         </div>
         <div className="grid grid-cols-7">
@@ -114,7 +117,7 @@ export function SessionCalendar({
             const inMonth = k.startsWith(month);
             const isToday = k === today;
             const isSelected = k === selected;
-            const label = `${longDayFmt.format(d)}, ${list.length === 0 ? "ingen træninger" : `${list.length} ${list.length === 1 ? "træning" : "træninger"}`}`;
+            const label = at(`${longDayFmt.format(d)}, ${list.length === 0 ? "ingen træninger" : `${list.length} ${list.length === 1 ? "træning" : "træninger"}`}`);
             return (
               <div
                 key={k}
@@ -149,7 +152,7 @@ export function SessionCalendar({
                         href={`${hrefBase}${it.id}`}
                         className={`block truncate rounded-[6px] border-l-4 px-1.5 py-0.5 text-[0.72rem] font-semibold leading-tight ${TONE[it.tone]}`}
                         style={{ borderLeftColor: it.levelColor ?? "#1f5c4a" }}
-                        title={`${it.time} ${it.levelName ?? it.title} — ${it.status}`}
+                        title={t(`${it.time} ${it.levelName ?? it.title} — ${it.status}`)}
                       >
                         <span className="num">{it.time.slice(0, 5)}</span> {it.levelName ?? it.title}
                       </Link>
@@ -158,7 +161,7 @@ export function SessionCalendar({
                   {list.length > 3 && (
                     <li>
                       <button type="button" className="text-[0.72rem] font-semibold text-court" onClick={() => setSelected(k)}>
-                        +{list.length - 3} flere
+                        +{list.length - 3} {t("flere")}
                       </button>
                     </li>
                   )}
@@ -172,7 +175,7 @@ export function SessionCalendar({
       <section aria-labelledby="cal-day-h" className="mt-6">
         <h3 id="cal-day-h" className="mb-3 text-lg font-semibold">{cap(longDayFmt.format(parse(selected)))}</h3>
         {selectedItems.length === 0 ? (
-          <p className="text-sm text-muted">Ingen træninger denne dag.</p>
+          <p className="text-sm text-muted">{t("Ingen træninger denne dag.")}</p>
         ) : (
           <ul className="space-y-2">
             {selectedItems.map((it) => (
@@ -183,13 +186,13 @@ export function SessionCalendar({
                     <span className="block truncate font-semibold">{it.title}</span>
                     <span className="block text-sm text-muted">
                       <span className="num">{it.time}</span>, {it.location}
-                      {it.levelName ? ` · ${it.levelName}` : ""}
-                      {it.meta ? ` · ${it.meta}` : ""}
+                      {it.levelName ? t(` · ${it.levelName}`) : ""}
+                      {it.meta ? t(` · ${it.meta}`) : ""}
                     </span>
                   </span>
                   <span className="flex shrink-0 flex-col items-end gap-1">
                     <span className={`rounded-full px-2.5 py-1 text-[0.75rem] font-semibold leading-none ${TONE[it.tone]}`}>{it.status}</span>
-                    {it.isDemo && <span className="rounded-full bg-alert-soft px-2 py-0.5 text-[0.7rem] font-semibold text-alert">TEST</span>}
+                    {it.isDemo && <span className="rounded-full bg-alert-soft px-2 py-0.5 text-[0.7rem] font-semibold text-alert">{t("TEST")}</span>}
                   </span>
                 </Link>
               </li>

@@ -1,3 +1,4 @@
+import { useT, at } from "@/lib/i18n-react";
 import Link from "next/link";
 import { formatRating } from "@/lib/format";
 import { ratingStateMessage, type RatingState } from "@/server/eligibility";
@@ -39,6 +40,7 @@ export function DeltaBadge({ value, dark = false }: { value: number; dark?: bool
 
 /** Dark profile card: who you are, your verified DUPR rating, club rank and activity. Only real data. */
 export function ProfileHero(p: ProfileHeroProps) {
+  const t = useT();
   const verified = p.state.kind === "VERIFIED";
   const rating = verified ? (p.state as Extract<RatingState, { kind: "VERIFIED" }>).rating : null;
   const initials = p.name.split(/\s+/).filter(Boolean).slice(0, 2).map((s) => s[0]?.toUpperCase()).join("");
@@ -53,7 +55,7 @@ export function ProfileHero(p: ProfileHeroProps) {
         </div>
       ) : (
         <svg aria-hidden="true" viewBox="0 0 400 300" className="absolute -right-10 top-0 hidden h-full w-[45%] opacity-25 md:block" preserveAspectRatio="xMidYMid slice">
-          <g stroke="#fff" strokeWidth="3" fill="none" transform="rotate(-10 200 150)">
+          <g stroke="#fff" strokeWidth="3" fill="none" transform={t("rotate(-10 200 150)")}>
             <rect x="60" y="40" width="300" height="220" />
             <line x1="210" y1="30" x2="210" y2="270" strokeWidth="5" />
             <line x1="160" y1="40" x2="160" y2="260" />
@@ -68,8 +70,8 @@ export function ProfileHero(p: ProfileHeroProps) {
           {/* The avatar is the way to change the photo. */}
           <Link
             href="/profil#billede"
-            aria-label={p.avatarKey ? "Skift profilbillede" : "Tilføj profilbillede"}
-            title={p.avatarKey ? "Skift profilbillede" : "Tilføj profilbillede"}
+            aria-label={p.avatarKey ? t("Skift profilbillede") : t("Tilføj profilbillede")}
+            title={p.avatarKey ? t("Skift profilbillede") : t("Tilføj profilbillede")}
             className="group relative shrink-0 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ball"
           >
             {p.avatarKey ? (
@@ -92,8 +94,8 @@ export function ProfileHero(p: ProfileHeroProps) {
         <div className="grid grid-cols-2 gap-x-2 gap-y-5 sm:grid-cols-3 sm:gap-3">
           <div className="col-span-2 min-w-0 px-3 sm:col-span-1">
             <p className={LABEL}>
-              DUPR {p.ratingType === "DOUBLES" ? "double" : "single"}
-              {p.isMock && <span className="rounded-full bg-ball px-2 py-0.5 text-[0.7rem] normal-case tracking-normal text-ink">Demo</span>}
+              {t("DUPR")} {p.ratingType === "DOUBLES" ? "double" : "single"}
+              {p.isMock && <span className="rounded-full bg-ball px-2 py-0.5 text-[0.7rem] normal-case tracking-normal text-ink">{t("Demo")}</span>}
             </p>
             {rating !== null ? (
               <>
@@ -106,13 +108,13 @@ export function ProfileHero(p: ProfileHeroProps) {
             )}
           </div>
           <div className="min-w-0 px-3 sm:border-l sm:border-white/20">
-            <p className={LABEL}>Rang i klubben</p>
+            <p className={LABEL}>{t("Rang i klubben")}</p>
             <p className={`num ${VALUE}`}>
               <span className="text-[clamp(2.2rem,6vw,3rem)] font-extrabold leading-none">{p.clubRank ? `#${p.clubRank.rank}` : "–"}</span>
             </p>
           </div>
           <div className="min-w-0 border-l border-white/20 px-3">
-            <p className={LABEL}>Dit hold</p>
+            <p className={LABEL}>{t("Dit hold")}</p>
             <p className={VALUE}>
               <span className="break-words text-[clamp(1.4rem,3.6vw,1.9rem)] font-extrabold leading-none">{p.holdName ?? "–"}</span>
             </p>
@@ -121,9 +123,9 @@ export function ProfileHero(p: ProfileHeroProps) {
 
         <dl className="grid grid-cols-3 gap-2 sm:gap-3">
           {[
-            { label: "Træninger", value: p.trainings },
-            { label: "Seneste 30 dage", value: p.recent30 },
-            { label: "Turneringer", value: p.events, hint: "DUPR-events" },
+            { label: at("Træninger"), value: p.trainings },
+            { label: at("Seneste 30 dage"), value: p.recent30 },
+            { label: at("Turneringer"), value: p.events, hint: "DUPR-events" },
           ].map((t) => (
             <div key={t.label} className="rounded-[12px] border border-white/15 bg-white/5 p-3">
               <dt className="text-[0.8rem] text-white/70 sm:text-sm">{t.label}</dt>
@@ -136,7 +138,7 @@ export function ProfileHero(p: ProfileHeroProps) {
         {p.integrationActive && (!p.linked || p.state.kind === "REVOKED") && (
           <div>
             <Link href="/profil#dupr" className="btn bg-ball text-ink hover:bg-white">
-              {p.state.kind === "REVOKED" ? "Kobl DUPR til igen" : "Kobl DUPR til"}
+              {p.state.kind === "REVOKED" ? t("Kobl DUPR til igen") : t("Kobl DUPR til")}
             </Link>
           </div>
         )}

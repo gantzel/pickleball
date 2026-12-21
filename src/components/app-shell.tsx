@@ -1,3 +1,5 @@
+import { LanguageSwitch } from "@/components/language-switch";
+import { getT, at } from "@/lib/i18n-react";
 import { and, count, eq, isNull } from "drizzle-orm";
 import Link from "next/link";
 import { db } from "@/db";
@@ -11,37 +13,38 @@ import { Toaster } from "./toaster";
 import { UserMenu } from "./user-menu";
 
 export async function AppShell({ user, children }: { user: CurrentUser; children: React.ReactNode }) {
+  const t = await getT();
   const [{ n }] = await db
     .select({ n: count() })
     .from(notification)
     .where(and(eq(notification.userId, user.id), isNull(notification.readAt)));
   const unread = Number(n);
   const items: NavItem[] = [
-    { href: "/", label: "Hjem", icon: "home" },
-    { href: "/traeninger", label: "Træninger", icon: "calendar" },
-    { href: "/udvikling", label: "Udvikling", icon: "chart" },
-    { href: "/profil", label: "Profil", icon: "user" },
+    { href: "/", label: at("Hjem"), icon: "home" },
+    { href: "/traeninger", label: at("Træninger"), icon: "calendar" },
+    { href: "/udvikling", label: at("Udvikling"), icon: "chart" },
+    { href: "/profil", label: at("Profil"), icon: "user" },
   ];
-  if (user.role === "ADMIN") items.push({ href: "/admin", label: "Admin", icon: "shield" });
+  if (user.role === "ADMIN") items.push({ href: "/admin", label: at("Admin"), icon: "shield" });
 
   return (
     <div className="flex min-h-dvh flex-col pb-20 md:pb-0">
       <a href="#indhold" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-ink focus:px-3 focus:py-2 focus:text-white">
-        Spring til indhold
+        {t("Spring til indhold")}
       </a>
       {isDemo() && (
         <div role="note" className="bg-ball px-4 py-1.5 text-center text-sm font-semibold text-ink">
-          Demo: ratings kommer fra en test-udbyder og er ikke ægte DUPR-data.
+          {t("Demo: ratings kommer fra en test-udbyder og er ikke ægte DUPR-data.")}
         </div>
       )}
       <header className="sticky top-0 z-20 border-b border-line bg-paper/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Link href="/" className="rounded-md" aria-label="Copenhagen Pickleball Collective, forside">
+          <Link href="/" className="rounded-md" aria-label={t("Copenhagen Pickleball Collective, forside")}>
             <Logo />
           </Link>
           <TopNav items={items} />
           <div className="flex items-center gap-2">
-            <Link href="/notifikationer" className="relative inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-court-soft" aria-label={unread ? `Notifikationer, ${unread} ulæste` : "Notifikationer"}>
+            <Link href="/notifikationer" className="relative inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-court-soft" aria-label={unread ? t(`Notifikationer, ${unread} ulæste`) : t("Notifikationer")}>
               <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
                 <path d="M6 9a5 5 0 0 1 10 0c0 4.5 2 5.5 2 5.5H4S6 13.5 6 9M9 18a2 2 0 0 0 4 0" />
               </svg>
@@ -61,10 +64,13 @@ export async function AppShell({ user, children }: { user: CurrentUser; children
         {children}
       </main>
       <footer className="mx-auto w-full max-w-6xl px-4 pb-28 text-sm text-muted sm:px-6 md:pb-8">
-        <nav aria-label="Om sitet" className="flex flex-wrap gap-x-5 gap-y-1">
-          <Link href="/kontakt" className="link">Kontakt og support</Link>
-          <Link href="/privatliv" className="link">Privatliv og data</Link>
-        </nav>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <nav aria-label={t("Om sitet")} className="flex flex-wrap gap-x-5 gap-y-1">
+            <Link href="/kontakt" className="link">{t("Kontakt og support")}</Link>
+            <Link href="/privatliv" className="link">{t("Privatliv og data")}</Link>
+          </nav>
+          <LanguageSwitch />
+        </div>
       </footer>
       <Toaster />
       <BottomNav items={items.slice(0, 5)} />

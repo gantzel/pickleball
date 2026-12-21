@@ -5,6 +5,7 @@ import { nextCookies } from "better-auth/next-js";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
 import { sendMail } from "@/server/mailer";
+import { getT } from "@/lib/i18n-react";
 import { demoWithoutMail } from "./deploy-defaults";
 
 /**
@@ -52,10 +53,11 @@ export const auth = betterAuth({
     revokeSessionsOnPasswordReset: true,
     resetPasswordTokenExpiresIn: 60 * 60,
     sendResetPassword: async ({ user, url }) => {
+      const t = await getT();
       await sendMail({
         to: user.email,
-        subject: "Nulstil din adgangskode — Copenhagen Pickleball Collective",
-        text: `Hej ${user.name}\n\nKlik på linket for at vælge en ny adgangskode. Linket virker i 1 time:\n${url}\n\nHar du ikke bedt om det, kan du se bort fra denne mail.`,
+        subject: t("Nulstil din adgangskode — Copenhagen Pickleball Collective"),
+        text: t(`Hej ${user.name}\n\nKlik på linket for at vælge en ny adgangskode. Linket virker i 1 time:\n${url}\n\nHar du ikke bedt om det, kan du se bort fra denne mail.`),
       });
     },
   },
@@ -65,10 +67,11 @@ export const auth = betterAuth({
     autoSignInAfterVerification: true,
     expiresIn: 60 * 60 * 24,
     sendVerificationEmail: async ({ user, url }) => {
+      const t = await getT();
       await sendMail({
         to: user.email,
-        subject: "Bekræft din e-mail — Copenhagen Pickleball Collective",
-        text: `Hej ${user.name}\n\nKlik på linket for at bekræfte din e-mail og aktivere din konto. Linket virker i 24 timer:\n${url}\n\nHar du ikke oprettet en konto, kan du se bort fra denne mail.`,
+        subject: t("Bekræft din e-mail — Copenhagen Pickleball Collective"),
+        text: t(`Hej ${user.name}\n\nKlik på linket for at bekræfte din e-mail og aktivere din konto. Linket virker i 24 timer:\n${url}\n\nHar du ikke oprettet en konto, kan du se bort fra denne mail.`),
       });
     },
   },

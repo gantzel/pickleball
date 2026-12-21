@@ -1,8 +1,10 @@
+import { useT } from "@/lib/i18n-react";
 /**
  * 16:9 cover for a programme ("hold"): the uploaded photo, or a drawn court
  * in the programme's colour (no stock photos of people).
  */
 export function ProgrammeCover({ imageKey, color, className = "" }: { imageKey: string | null; color: string | null; className?: string }) {
+  const t = useT();
   if (imageKey) {
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={`/api/avatars/${imageKey}`} alt="" className={`aspect-video w-full object-cover ${className}`} loading="lazy" />;
@@ -19,7 +21,7 @@ export function ProgrammeCover({ imageKey, color, className = "" }: { imageKey: 
         </linearGradient>
       </defs>
       {/* Court seen from above, slightly rotated */}
-      <g transform="rotate(-8 160 90)" stroke="#fff" strokeOpacity="0.75" strokeWidth="2.5" fill="none">
+      <g transform={t("rotate(-8 160 90)")} stroke="#fff" strokeOpacity="0.75" strokeWidth="2.5" fill="none">
         <rect x="40" y="38" width="240" height="104" rx="2" />
         <line x1="160" y1="30" x2="160" y2="150" strokeWidth="4" strokeOpacity="0.9" />
         <line x1="124" y1="38" x2="124" y2="142" />

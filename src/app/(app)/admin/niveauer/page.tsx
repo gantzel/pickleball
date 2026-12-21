@@ -1,11 +1,16 @@
+import { getT } from "@/lib/i18n-react";
 import { PageHeader } from "@/components/app-shell";
 import { listLevels, listRoster } from "@/server/admin";
 import { requireAdminUser, toActor } from "@/server/current-user";
 import { LevelForm, LevelImageForm, RosterPanel, StandardStructureButton } from "../controls";
 
-export const metadata = { title: "Hold — admin" };
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("Hold — admin") };
+}
 
 export default async function LevelsPage() {
+  const t = await getT();
   const actor = toActor(await requireAdminUser());
   const levels = await listLevels();
   const rosters = new Map(
@@ -15,14 +20,14 @@ export default async function LevelsPage() {
   return (
     <div className="max-w-4xl">
       <PageHeader
-        title="Hold og tilbud"
-        intro="Ratingniveauer går fra den nedre grænse op til (men ikke med) den øvre, så de aldrig overlapper. Medlemmerne flytter automatisk mellem niveauerne, når deres DUPR-rating ændrer sig."
+        title={t("Hold og tilbud")}
+        intro={t("Ratingniveauer går fra den nedre grænse op til (men ikke med) den øvre, så de aldrig overlapper. Medlemmerne flytter automatisk mellem niveauerne, når deres DUPR-rating ændrer sig.")}
       />
       {levels.length === 0 && (
         <section className="panel mb-6 p-5">
-          <h2 className="mb-2 text-lg font-bold">Kom i gang</h2>
+          <h2 className="mb-2 text-lg font-bold">{t("Kom i gang")}</h2>
           <p className="mb-4 text-sm text-muted">
-            Opret klubbens struktur med ét klik: Level 1–3, Kamphold, Børnehold, Social Play og DUPR-events. Du kan rette alt bagefter.
+            {t("Opret klubbens struktur med ét klik: Level 1–3, Kamphold, Børnehold, Social Play og DUPR-events. Du kan rette alt bagefter.")}
           </p>
           <StandardStructureButton />
         </section>
@@ -37,7 +42,7 @@ export default async function LevelsPage() {
         ))}
       </ul>
       <section className="panel mt-8 p-5">
-        <h2 className="mb-4 text-lg font-bold">Nyt hold</h2>
+        <h2 className="mb-4 text-lg font-bold">{t("Nyt hold")}</h2>
         <LevelForm nextSort={nextSort} />
       </section>
     </div>

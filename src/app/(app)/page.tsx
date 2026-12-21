@@ -1,3 +1,4 @@
+import { getT } from "@/lib/i18n-react";
 import Link from "next/link";
 import { EmptyState } from "@/components/app-shell";
 import { MyProgrammes } from "@/components/my-programmes";
@@ -6,15 +7,19 @@ import { ProfileHero } from "@/components/profile-hero";
 import { SessionCard } from "@/components/session-card";
 import { SessionRow } from "@/components/session-row";
 import { Chip } from "@/components/status-chip";
-import { formatDateTime, formatShortDate, formatTime } from "@/lib/format";
+import { formatDateTime, formatShortDate, formatTime, dateFormatter } from "@/lib/format";
 import { requireUser, toActor } from "@/server/current-user";
 import { integrationStatus } from "@/server/dupr/provider";
 import { memberProgress } from "@/server/progress";
 import { listUpcomingForMember, memberBookingHistory } from "@/server/sessions";
 
-export const metadata = { title: "Hjem" };
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("Hjem") };
+}
 
 export default async function Dashboard() {
+  const t = await getT();
   const user = await requireUser();
   const actor = toActor(user);
   const [views, progress, history] = await Promise.all([listUpcomingForMember(actor), memberProgress(actor), memberBookingHistory(actor, 8)]);
@@ -34,16 +39,16 @@ export default async function Dashboard() {
   const cutoff = now.getTime() - 30 * 86400_000;
   const atCutoff = [...progress.history].reverse().find((h) => h.at.getTime() <= cutoff) ?? progress.history[0];
   const delta30 = rating !== null && atCutoff && progress.history.length > 1 ? rating - atCutoff.rating : null;
-  const memberSince = new Intl.DateTimeFormat("da-DK", { month: "long", year: "numeric", timeZone: "Europe/Copenhagen" }).format(user.createdAt ?? now);
+  const memberSince = dateFormatter({ month: "long", year: "numeric" }).format(user.createdAt ?? now);
 
   return (
     <div className="space-y-8">
-      <h1 className="sr-only">Hjem</h1>
+      <h1 className="sr-only">{t("Hjem")}</h1>
 
       <ProfileHero
         name={user.name}
         avatarKey={user.avatarKey}
-        subtitle={`Medlem af Copenhagen Pickleball Collective siden ${memberSince}`}
+        subtitle={t(`Medlem af Copenhagen Pickleball Collective siden ${memberSince}`)}
         state={progress.ratingState}
         ratingType={progress.settings.ratingType}
         delta30={delta30}
@@ -59,13 +64,13 @@ export default async function Dashboard() {
 
       {!integ.active && (
         <p className="rounded-[12px] border border-line bg-surface p-4 text-sm">
-          Forbindelsen til DUPR er ikke aktiveret endnu, så ingen ratings kan verificeres, og rating-begrænsede træninger kan ikke bookes. Klubben arbejder på det.
+          {t("Forbindelsen til DUPR er ikke aktiveret endnu, så ingen ratings kan verificeres, og rating-begrænsede træninger kan ikke bookes. Klubben arbejder på det.")}
         </p>
       )}
 
       {offered.length > 0 && (
         <section aria-labelledby="offer-h" className="rounded-[16px] border-2 border-ball bg-ball-soft p-4 sm:p-5">
-          <h2 id="offer-h" className="mb-3 text-xl font-bold">Der er en plads til dig</h2>
+          <h2 id="offer-h" className="mb-3 text-xl font-bold">{t("Der er en plads til dig")}</h2>
           <ul className="space-y-3">
             {offered.map((v) => (
               <SessionRow key={v.session.id} v={v} />
@@ -74,7 +79,7 @@ export default async function Dashboard() {
           {offered.map((v) =>
             v.availability.code === "OFFERED" ? (
               <p key={v.session.id} className="mt-2 text-sm">
-                Accepter {v.session.title} senest {formatDateTime(v.availability.expiresAt)}.
+                {t("Accepter")} {v.session.title} senest {formatDateTime(v.availability.expiresAt)}.
               </p>
             ) : null,
           )}
@@ -84,11 +89,11 @@ export default async function Dashboard() {
       <section aria-labelledby="foryou-h" className="panel p-5 sm:p-6">
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 id="foryou-h" className="text-xl font-bold">Træninger på dit niveau</h2>
-            <p className="text-sm text-muted">Træninger, du kan booke nu — på dine hold.</p>
+            <h2 id="foryou-h" className="text-xl font-bold">{t("Træninger på dit niveau")}</h2>
+            <p className="text-sm text-muted">{t("Træninger, du kan booke nu — på dine hold.")}</p>
           </div>
           <Link href="/traeninger?vis=kan-bookes" className="link inline-flex items-center gap-1 text-sm font-semibold">
-            Se alle <span aria-hidden="true">→</span>
+            {t("Se alle")} <span aria-hidden="true">→</span>
           </Link>
         </div>
         {forYou.length ? (
@@ -99,8 +104,8 @@ export default async function Dashboard() {
             ))}
           </ul>
         ) : (
-          <EmptyState title={rating === null ? "Ingen træninger kan bookes endnu" : "Ingen ledige træninger lige nu"}>
-            {rating === null ? "Kobl din DUPR-profil til, så åbner de hold, der passer til din rating. Social Play kan altid bookes." : "Nye træninger dukker op her, så snart de er lagt ud."}
+          <EmptyState title={rating === null ? t("Ingen træninger kan bookes endnu") : t("Ingen ledige træninger lige nu")}>
+            {rating === null ? t("Kobl din DUPR-profil til, så åbner de hold, der passer til din rating. Social Play kan altid bookes.") : t("Nye træninger dukker op her, så snart de er lagt ud.")}
           </EmptyState>
         )}
       </section>
@@ -111,12 +116,12 @@ export default async function Dashboard() {
             points={progress.history.map((h) => ({ at: h.at.toISOString(), rating: h.rating }))}
             attended={progress.attendedDates.map((d) => d.toISOString())}
             events={progress.eventDates.map((d) => d.toISOString())}
-            ratingLabel={`DUPR ${progress.settings.ratingType === "DOUBLES" ? "double" : "single"}`}
+            ratingLabel={t(`DUPR ${progress.settings.ratingType === "DOUBLES" ? "double" : "single"}`)}
             now={now.toISOString()}
           />
 
           <section aria-labelledby="mine-h">
-            <h2 id="mine-h" className="mb-3 text-xl font-bold">Dine bookinger</h2>
+            <h2 id="mine-h" className="mb-3 text-xl font-bold">{t("Dine bookinger")}</h2>
             {mine.length ? (
               <ul className="space-y-3">
                 {mine.map((v) => (
@@ -124,19 +129,19 @@ export default async function Dashboard() {
                 ))}
               </ul>
             ) : (
-              <EmptyState title="Du har ingen kommende bookinger" />
+              <EmptyState title={t("Du har ingen kommende bookinger")} />
             )}
           </section>
         </div>
 
         <aside className="space-y-8">
           <section aria-labelledby="mine-hold-h" className="panel p-5">
-            <h2 id="mine-hold-h" className="text-lg font-bold">Dine hold</h2>
+            <h2 id="mine-hold-h" className="text-lg font-bold">{t("Dine hold")}</h2>
             <MyProgrammes items={progress.myProgrammes} verified={progress.ratingState.kind === "VERIFIED"} compact />
           </section>
 
           <section aria-labelledby="hist-h" className="panel p-5">
-            <h2 id="hist-h" className="text-lg font-bold">Seneste aktivitet</h2>
+            <h2 id="hist-h" className="text-lg font-bold">{t("Seneste aktivitet")}</h2>
             {past.length ? (
               <ul className="mt-3 space-y-2.5 text-sm">
                 {past.map(({ b, s }) => (
@@ -144,17 +149,17 @@ export default async function Dashboard() {
                     <Link href={`/traeninger/${s.id}`} className="min-w-0 hover:underline">
                       <span className="block truncate font-medium">{s.title}</span>
                       <span className="text-muted">
-                        {formatShortDate(s.startsAt)} kl. {formatTime(s.startsAt)}
+                        {formatShortDate(s.startsAt)} {t("kl.")} {formatTime(s.startsAt)}
                       </span>
                     </Link>
                     <Chip tone={b.attendance === "ATTENDED" ? "go" : "quiet"}>
-                      {b.attendance === "ATTENDED" ? "Deltog" : b.attendance === "NO_SHOW" ? "Udeblev" : b.status === "CANCELLED" ? "Afmeldt" : b.status === "EXPIRED" ? "Udløbet" : "Booket"}
+                      {b.attendance === "ATTENDED" ? t("Deltog") : b.attendance === "NO_SHOW" ? t("Udeblev") : b.status === "CANCELLED" ? t("Afmeldt") : b.status === "EXPIRED" ? t("Udløbet") : t("Booket")}
                     </Chip>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="mt-2 text-sm text-muted">Din træningshistorik vises her.</p>
+              <p className="mt-2 text-sm text-muted">{t("Din træningshistorik vises her.")}</p>
             )}
           </section>
         </aside>

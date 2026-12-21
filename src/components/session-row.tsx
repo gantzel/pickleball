@@ -1,27 +1,29 @@
+import { useT, at } from "@/lib/i18n-react";
 import Link from "next/link";
-import { formatTimeRange, pluralPlaces, ruleRangeLabel } from "@/lib/format";
+import { formatTimeRange, pluralPlaces, ruleRangeLabel, dateFormatter } from "@/lib/format";
 import type { MemberSessionView } from "@/server/sessions";
 import { BookingActions } from "./booking-actions";
 import { availabilityLabel, Chip, StatusChip } from "./status-chip";
 
-const dayFmt = new Intl.DateTimeFormat("da-DK", { day: "numeric", timeZone: "Europe/Copenhagen" });
-const monFmt = new Intl.DateTimeFormat("da-DK", { month: "short", timeZone: "Europe/Copenhagen" });
-const wdFmt = new Intl.DateTimeFormat("da-DK", { weekday: "short", timeZone: "Europe/Copenhagen" });
+const dayFmt = { format: (d: Date) => dateFormatter({ day: "numeric" }).format(d) };
+const monFmt = { format: (d: Date) => dateFormatter({ month: "short" }).format(d) };
+const wdFmt = { format: (d: Date) => dateFormatter({ weekday: "short" }).format(d) };
 
 function explain(v: MemberSessionView): string | null {
   const a = v.availability;
-  if (a.code === "LOCKED_LOW") return "Åbner automatisk, når din verificerede rating når grænsen.";
-  if (a.code === "LOCKED_HIGH") return "Din rating er over holdets niveau — se træningerne på dit nye niveau.";
-  if (a.code === "VERIFY_NEEDED") return a.reason === "RESTRICTED" ? "Din DUPR-konto er begrænset af DUPR." : "Kobl eller synkronisér DUPR på din profil.";
-  if (a.code === "DUPR_NEEDED") return v.rule.premium ? "Kræver DUPR+. Kobl din DUPR-profil til." : "Kobl din DUPR-profil til, så dine kampe kan registreres.";
-  if (a.code === "PREMIUM_NEEDED") return "Forbeholdt medlemmer med DUPR+.";
-  if (a.code === "NOT_ON_ROSTER") return "Holdet har en fast deltagerliste. Kontakt træneren.";
-  if (a.code === "OFFERED") return "Accepter inden fristen, ellers går pladsen videre.";
+  if (a.code === "LOCKED_LOW") return at("Åbner automatisk, når din verificerede rating når grænsen.");
+  if (a.code === "LOCKED_HIGH") return at("Din rating er over holdets niveau — se træningerne på dit nye niveau.");
+  if (a.code === "VERIFY_NEEDED") return a.reason === "RESTRICTED" ? at("Din DUPR-konto er begrænset af DUPR.") : at("Kobl eller synkronisér DUPR på din profil.");
+  if (a.code === "DUPR_NEEDED") return v.rule.premium ? at("Kræver DUPR+. Kobl din DUPR-profil til.") : at("Kobl din DUPR-profil til, så dine kampe kan registreres.");
+  if (a.code === "PREMIUM_NEEDED") return at("Forbeholdt medlemmer med DUPR+.");
+  if (a.code === "NOT_ON_ROSTER") return at("Holdet har en fast deltagerliste. Kontakt træneren.");
+  if (a.code === "OFFERED") return at("Accepter inden fristen, ellers går pladsen videre.");
   return null;
 }
 
 /** One fixture-list row: date block, details, status and the relevant action. */
 export function SessionRow({ v, showActions = true }: { v: MemberSessionView; showActions?: boolean }) {
+  const t = useT();
   const s = v.session;
   const a = v.availability;
   const actionable = ["AVAILABLE", "FULL_WAITLIST", "OFFERED", "WAITLISTED", "BOOKED"].includes(a.code);
@@ -37,7 +39,7 @@ export function SessionRow({ v, showActions = true }: { v: MemberSessionView; sh
         <div className="min-w-0 flex-1">
           <div className="mb-1 flex flex-wrap items-center gap-2">
             <StatusChip availability={a} />
-            {s.isDemo && <Chip tone="alert">TEST</Chip>}
+            {s.isDemo && <Chip tone="alert">{t("TEST")}</Chip>}
             {v.children
               .filter((c) => ["BOOKED", "WAITLISTED", "OFFERED", "AVAILABLE", "FULL_WAITLIST"].includes(c.availability.code))
               .map((c) => (
@@ -57,11 +59,11 @@ export function SessionRow({ v, showActions = true }: { v: MemberSessionView; sh
             {formatTimeRange(s.startsAt, s.endsAt)}, {s.locationName}
           </p>
           <p className="text-sm text-muted">
-            {v.rule.kind === "RATING" ? `Rating ${ruleRangeLabel(v.rule)}` : ruleRangeLabel(v.rule)}
+            {v.rule.kind === "RATING" ? t(`Rating ${ruleRangeLabel(v.rule)}`) : ruleRangeLabel(v.rule)}
             {a.code !== "CANCELLED" && a.code !== "PAST" && (
               <>
                 {", "}
-                {v.remaining > 0 ? `${pluralPlaces(v.remaining)} ledige` : v.waitlistCount > 0 ? `${v.waitlistCount} på venteliste` : "fuldt booket"}
+                {v.remaining > 0 ? t(`${pluralPlaces(v.remaining)} ledige`) : v.waitlistCount > 0 ? t(`${v.waitlistCount} på venteliste`) : t("fuldt booket")}
               </>
             )}
           </p>

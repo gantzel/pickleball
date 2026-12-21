@@ -71,6 +71,13 @@
       "when": 1794384439886,
       "tag": "0009_dupr_premium",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797891834629,
+      "tag": "0010_user_locale",
+      "breakpoints": true
     }
   ]
 }

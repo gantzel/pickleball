@@ -1,3 +1,4 @@
+import { at } from "@/lib/i18n-react";
 import type { Availability } from "@/server/eligibility";
 import { formatRating, formatShortDate, formatTime } from "@/lib/format";
 
@@ -15,39 +16,39 @@ const TONES: Record<Tone, string> = {
 export function availabilityLabel(a: Availability): { label: string; tone: Tone } {
   switch (a.code) {
     case "AVAILABLE":
-      return { label: "Kan bookes", tone: "go" };
+      return { label: at("Kan bookes"), tone: "go" };
     case "FULL_WAITLIST":
-      return { label: "Fuld, venteliste åben", tone: "wait" };
+      return { label: at("Fuld, venteliste åben"), tone: "wait" };
     case "LOCKED_LOW":
-      return { label: `Kræver ${formatRating(a.min)}`, tone: "lock" };
+      return { label: at(`Kræver ${formatRating(a.min)}`), tone: "lock" };
     case "LOCKED_HIGH":
-      return { label: a.exclusive ? `For ratings under ${formatRating(a.max)}` : `For ratings op til ${formatRating(a.max)}`, tone: "lock" };
+      return { label: a.exclusive ? at(`For ratings under ${formatRating(a.max)}`) : at(`For ratings op til ${formatRating(a.max)}`), tone: "lock" };
     case "NOT_ON_ROSTER":
-      return { label: "Kun holdets deltagere", tone: "lock" };
+      return { label: at("Kun holdets deltagere"), tone: "lock" };
     case "DUPR_NEEDED":
-      return { label: "Kræver DUPR-profil", tone: "alert" };
+      return { label: at("Kræver DUPR-profil"), tone: "alert" };
     case "PREMIUM_NEEDED":
-      return { label: "Kræver DUPR+", tone: "lock" };
+      return { label: at("Kræver DUPR+"), tone: "lock" };
     case "MEMBERSHIP":
-      return { label: a.state === "PENDING" ? "Afventer godkendelse" : a.state === "LAPSED" ? "Kontingent udløbet" : "Ikke medlem", tone: "lock" };
+      return { label: a.state === "PENDING" ? at("Afventer godkendelse") : a.state === "LAPSED" ? at("Kontingent udløbet") : at("Ikke medlem"), tone: "lock" };
     case "NOT_FOR_CHILDREN":
-      return { label: "Ikke for børn", tone: "lock" };
+      return { label: at("Ikke for børn"), tone: "lock" };
     case "VERIFY_NEEDED":
-      return { label: "Rating skal verificeres", tone: "alert" };
+      return { label: at("Rating skal verificeres"), tone: "alert" };
     case "BOOKED":
-      return { label: a.flagged ? "Booket, uden for niveau" : "Booket", tone: "mine" };
+      return { label: a.flagged ? at("Booket, uden for niveau") : at("Booket"), tone: "mine" };
     case "OFFERED":
-      return { label: "Plads tilbudt til dig", tone: "mine" };
+      return { label: at("Plads tilbudt til dig"), tone: "mine" };
     case "WAITLISTED":
-      return { label: `Venteliste nr. ${a.position}`, tone: "wait" };
+      return { label: at(`Venteliste nr. ${a.position}`), tone: "wait" };
     case "NOT_OPEN":
-      return { label: `Åbner ${formatShortDate(a.opensAt).toLowerCase()} ${formatTime(a.opensAt)}`, tone: "quiet" };
+      return { label: at(`Åbner ${formatShortDate(a.opensAt).toLowerCase()} ${formatTime(a.opensAt)}`), tone: "quiet" };
     case "CLOSED":
-      return { label: "Booking lukket", tone: "quiet" };
+      return { label: at("Booking lukket"), tone: "quiet" };
     case "CANCELLED":
-      return { label: "Aflyst", tone: "alert" };
+      return { label: at("Aflyst"), tone: "alert" };
     case "PAST":
-      return { label: "Afholdt", tone: "quiet" };
+      return { label: at("Afholdt"), tone: "quiet" };
   }
 }
 

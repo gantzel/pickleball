@@ -1,4 +1,6 @@
 "use client";
+import { dateFormatter, formatNumber } from "@/lib/format";
+import { useT } from "@/lib/i18n-react";
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -21,8 +23,8 @@ const PERIODS = [
 ] as const;
 
 const DAY = 86400_000;
-const fmt = (n: number) => n.toLocaleString("da-DK", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
-const fmtDate = new Intl.DateTimeFormat("da-DK", { day: "numeric", month: "short", timeZone: "Europe/Copenhagen" });
+const fmt = (n: number) => formatNumber(n, { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+const fmtDate = { format: (d: Date) => dateFormatter({ day: "numeric", month: "short" }).format(d) };
 
 function Change({ value, decimals = false }: { value: number; decimals?: boolean }) {
   const up = value > (decimals ? 0.0005 : 0);
@@ -38,6 +40,7 @@ function Change({ value, decimals = false }: { value: number; decimals?: boolean
 
 /** "Din udvikling": rating curve for a chosen period with the change, plus activity counts vs. the previous period. */
 export function DevelopmentCard({ points: raw, attended: att, events: ev, ratingLabel, now: nowIso }: Props) {
+  const t = useT();
   const [period, setPeriod] = useState<(typeof PERIODS)[number]["key"]>("30");
   const now = new Date(nowIso).getTime();
   const points = useMemo(() => raw.map((p) => ({ t: new Date(p.at).getTime(), r: p.rating })), [raw]);
@@ -85,11 +88,11 @@ export function DevelopmentCard({ points: raw, attended: att, events: ev, rating
   return (
     <section aria-labelledby="dev-card-h" className="panel p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="dev-card-h" className="text-xl font-bold">Din udvikling</h2>
-        <label className="sr-only" htmlFor="dev-period">Periode</label>
+        <h2 id="dev-card-h" className="text-xl font-bold">{t("Din udvikling")}</h2>
+        <label className="sr-only" htmlFor="dev-period">{t("Periode")}</label>
         <select id="dev-period" value={period} onChange={(e) => setPeriod(e.target.value as typeof period)} className="field w-auto min-h-[38px] py-1 text-sm">
           {PERIODS.map((p) => (
-            <option key={p.key} value={p.key}>{p.label}</option>
+            <option key={p.key} value={p.key}>{t(p.label)}</option>
           ))}
         </select>
       </div>
@@ -97,7 +100,7 @@ export function DevelopmentCard({ points: raw, attended: att, events: ev, rating
       {plot.length ? (
         <div className="mt-4 grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
           <figure className="m-0">
-            <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={`Rating ${startValue !== null ? fmt(startValue) : ""} til ${current !== null ? fmt(current) : ""} i perioden`}>
+            <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={t(`Rating ${startValue !== null ? fmt(startValue) : ""} til ${current !== null ? fmt(current) : ""} i perioden`)}>
               <defs>
                 <linearGradient id="dev-area" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0" stopColor="#1f5c4a" stopOpacity="0.22" />
@@ -113,7 +116,7 @@ export function DevelopmentCard({ points: raw, attended: att, events: ev, rating
                 <circle key={p.t} cx={x(p.t)} cy={y(p.r)} r="4" fill="#1f5c4a" stroke="#fff" strokeWidth="1.5" />
               ))}
               <text x={pad.l} y={H - 4} fontSize="12" fill="#52625b">{fmtDate.format(new Date(t0))}</text>
-              <text x={W - pad.r} y={H - 4} fontSize="12" fill="#52625b" textAnchor="end">I dag</text>
+              <text x={W - pad.r} y={H - 4} fontSize="12" fill="#52625b" textAnchor="end">{t("I dag")}</text>
             </svg>
           </figure>
           <div className="flex items-baseline gap-3 sm:block sm:text-right">
@@ -129,27 +132,27 @@ export function DevelopmentCard({ points: raw, attended: att, events: ev, rating
           </div>
         </div>
       ) : (
-        <p className="mt-3 text-sm text-muted">Når din DUPR-rating er verificeret, begynder vi at gemme målinger, så du kan følge din udvikling her.</p>
+        <p className="mt-3 text-sm text-muted">{t("Når din DUPR-rating er verificeret, begynder vi at gemme målinger, så du kan følge din udvikling her.")}</p>
       )}
 
       <dl className="mt-5 grid grid-cols-3 gap-2 sm:gap-3">
         <div className="rounded-[12px] border border-line p-3">
-          <dt className="text-[0.8rem] text-muted sm:text-sm">Træninger</dt>
+          <dt className="text-[0.8rem] text-muted sm:text-sm">{t("Træninger")}</dt>
           <dd className="num text-2xl font-bold">{trainings}</dd>
           {trainingsPrev !== null && <dd><Change value={trainings - trainingsPrev} /></dd>}
         </div>
         <div className="rounded-[12px] border border-line p-3">
-          <dt className="text-[0.8rem] text-muted sm:text-sm">Turneringer</dt>
+          <dt className="text-[0.8rem] text-muted sm:text-sm">{t("Turneringer")}</dt>
           <dd className="num text-2xl font-bold">{eventCount}</dd>
           {eventsPrev !== null && <dd><Change value={eventCount - eventsPrev} /></dd>}
         </div>
         <div className="rounded-[12px] border border-line p-3">
-          <dt className="text-[0.8rem] text-muted sm:text-sm">Højeste rating</dt>
+          <dt className="text-[0.8rem] text-muted sm:text-sm">{t("Højeste rating")}</dt>
           <dd className="num text-2xl font-bold">{highest !== null ? fmt(highest) : "–"}</dd>
         </div>
       </dl>
       <p className="mt-3 text-sm">
-        <Link href="/udvikling" className="link">Se hele din udvikling</Link>
+        <Link href="/udvikling" className="link">{t("Se hele din udvikling")}</Link>
       </p>
     </section>
   );

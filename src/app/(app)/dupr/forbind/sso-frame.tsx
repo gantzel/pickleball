@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/lib/i18n-react";
 
 import { useEffect, useRef, useState } from "react";
 
@@ -23,6 +24,7 @@ function readMessage(data: unknown): { userToken: string; refreshToken: string; 
 }
 
 export function DuprSsoFrame({ src, origin, state }: { src: string; origin: string; state: string }) {
+  const t = useT();
   const [status, setStatus] = useState<Status>("waiting");
   const done = useRef(false);
 
@@ -50,19 +52,19 @@ export function DuprSsoFrame({ src, origin, state }: { src: string; origin: stri
   }, [origin, state]);
 
   if (status === "saving") {
-    return <p role="status" className="panel p-6 font-medium">Forbinder din DUPR-profil …</p>;
+    return <p role="status" className="panel p-6 font-medium">{t("Forbinder din DUPR-profil …")}</p>;
   }
   if (status === "error") {
     return (
       <p role="alert" className="rounded-[10px] bg-alert-soft p-4 font-medium text-alert">
-        Noget gik galt. <a href="/profil#dupr" className="link">Prøv igen fra din profil</a>.
+        {t("Noget gik galt.")} <a href="/profil#dupr" className="link">{t("Prøv igen fra din profil")}</a>.
       </p>
     );
   }
   return (
     <iframe
       src={src}
-      title="Log ind med DUPR"
+      title={t("Log ind med DUPR")}
       allow="payment"
       className="h-[720px] w-full rounded-[16px] border border-line bg-white"
     />

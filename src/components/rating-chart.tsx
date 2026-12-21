@@ -1,3 +1,4 @@
+import { useT } from "@/lib/i18n-react";
 import { formatMonthDay, formatRating } from "@/lib/format";
 
 interface Point {
@@ -11,6 +12,7 @@ interface Point {
  * reference lines and attended trainings as ticks on the time axis.
  */
 export function RatingChart({ points, attended, now = new Date() }: { points: Point[]; attended: Date[]; now?: Date }) {
+  const t = useT();
   const W = 720;
   const H = 260;
   const pad = { l: 48, r: 16, t: 16, b: 34 };
@@ -37,7 +39,7 @@ export function RatingChart({ points, attended, now = new Date() }: { points: Po
 
   return (
     <figure className="m-0">
-      <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={`Ratingudvikling fra ${formatRating(first)} til ${formatRating(last)} siden ${formatMonthDay(points[0].at)}`}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={t(`Ratingudvikling fra ${formatRating(first)} til ${formatRating(last)} siden ${formatMonthDay(points[0].at)}`)}>
         {ticks.map((v) => (
           <g key={v}>
             <line x1={pad.l} x2={W - pad.r} y1={y(v)} y2={y(v)} stroke="#d3ddd8" strokeWidth="1" />
@@ -55,23 +57,23 @@ export function RatingChart({ points, attended, now = new Date() }: { points: Po
         {points.map((p, i) => (
           <circle key={i} cx={x(p.at.getTime())} cy={y(p.rating)} r="4.5" fill="#d7e54b" stroke="#13221c" strokeWidth="1.5" />
         ))}
-        {xLabels.map((t, i) => (
-          <text key={i} x={x(t)} y={H - 8} fontSize="12" fill="#52625b" textAnchor={i === 0 ? "start" : i === 2 ? "end" : "middle"}>
-            {i === 2 ? "I dag" : formatMonthDay(new Date(t))}
+        {xLabels.map((at, i) => (
+          <text key={i} x={x(at)} y={H - 8} fontSize="12" fill="#52625b" textAnchor={i === 0 ? "start" : i === 2 ? "end" : "middle"}>
+            {i === 2 ? t("I dag") : formatMonthDay(new Date(at))}
           </text>
         ))}
       </svg>
       <figcaption className="mt-2 text-sm text-muted">
         {points.length === 1
-          ? "Første verificerede måling. Kurven vokser, efterhånden som din rating ændrer sig."
-          : `${change >= 0 ? "+" : "−"}${formatRating(Math.abs(change))} siden ${formatMonthDay(points[0].at)}. Streger under aksen markerer træninger, du har deltaget i.`}
+          ? t("Første verificerede måling. Kurven vokser, efterhånden som din rating ændrer sig.")
+          : t(`${change >= 0 ? "+" : "−"}${formatRating(Math.abs(change))} siden ${formatMonthDay(points[0].at)}. Streger under aksen markerer træninger, du har deltaget i.`)}
       </figcaption>
       <table className="sr-only">
-        <caption>Verificerede ratingmålinger</caption>
+        <caption>{t("Verificerede ratingmålinger")}</caption>
         <thead>
           <tr>
-            <th>Dato</th>
-            <th>Rating</th>
+            <th>{t("Dato")}</th>
+            <th>{t("Rating")}</th>
           </tr>
         </thead>
         <tbody>

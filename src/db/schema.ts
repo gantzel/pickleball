@@ -122,6 +122,8 @@ export const user = pgTable("user", {
   role: roleEnum("role").notNull().default("MEMBER"),
   avatarKey: text("avatar_key"),
   emailNotifications: boolean("email_notifications").notNull().default(true),
+  /** Language for emails ("da" or "en"); follows the member's choice on the site. */
+  locale: text("locale").notNull().default("da"),
   /** Club membership (bylaws § 3): only active members can book. Not settable by the member. */
   membershipStatus: membershipStatusEnum("membership_status").notNull().default("PENDING"),
   /** Optional: membership fee paid through this date (inclusive); booking stops after it. */

@@ -1,3 +1,4 @@
+import { useT } from "@/lib/i18n-react";
 import Link from "next/link";
 
 export interface MyProgramme {
@@ -10,6 +11,7 @@ export interface MyProgramme {
 
 /** The programmes a member can book right now. Deliberately no ladder or "next level". */
 export function MyProgrammes({ items, verified, compact = false }: { items: MyProgramme[]; verified: boolean; compact?: boolean }) {
+  const t = useT();
   return (
     <>
       {items.length > 0 ? (
@@ -20,7 +22,7 @@ export function MyProgrammes({ items, verified, compact = false }: { items: MyPr
                 <span aria-hidden="true" className={compact ? "h-3 w-3 shrink-0 rounded-full" : "h-8 w-1.5 shrink-0 rounded-full"} style={{ background: p.color }} />
                 <span className="min-w-0">
                   <span className="block font-semibold">{p.name}</span>
-                  {!compact && p.description && <span className="block text-sm text-muted">{p.description}</span>}
+                  {!compact && p.description && <span className="block text-sm text-muted">{t(p.description)}</span>}
                 </span>
               </span>
               <span className="num shrink-0 text-right text-sm text-muted">{p.access}</span>
@@ -28,11 +30,11 @@ export function MyProgrammes({ items, verified, compact = false }: { items: MyPr
           ))}
         </ul>
       ) : (
-        <p className="mt-2 text-sm text-muted">Klubben har ikke oprettet hold endnu.</p>
+        <p className="mt-2 text-sm text-muted">{t("Klubben har ikke oprettet hold endnu.")}</p>
       )}
       {!verified && (
         <p className="mt-3 text-sm text-muted">
-          <Link href="/profil#dupr" className="link">Kobl din DUPR-profil til</Link>, så åbner de hold, der passer til din rating, automatisk.
+          <Link href="/profil#dupr" className="link">{t("Kobl din DUPR-profil til")}</Link>{t(", så åbner de hold, der passer til din rating, automatisk.")}
         </p>
       )}
     </>

@@ -1,3 +1,5 @@
+import { LanguageSwitch } from "@/components/language-switch";
+import { getT } from "@/lib/i18n-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CourtArt } from "@/components/court-art";
@@ -7,6 +9,7 @@ import { getCurrentUser } from "@/server/current-user";
 export const dynamic = "force-dynamic";
 
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {
+  const t = await getT();
   if (await getCurrentUser()) redirect("/");
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1fr_minmax(0,560px)]">
@@ -19,7 +22,10 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
       <main className="flex flex-col px-5 py-8 sm:px-10">
         <Link href="/login" className="self-start rounded-md"><Logo /></Link>
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10">{children}</div>
-        <Link href="/privatliv" className="link self-start text-sm">Privatliv og data</Link>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Link href="/privatliv" className="link text-sm">{t("Privatliv og data")}</Link>
+          <LanguageSwitch />
+        </div>
       </main>
     </div>
   );

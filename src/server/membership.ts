@@ -1,3 +1,4 @@
+import { at } from "@/lib/ambient-translate";
 /**
  * Club membership (bylaws § 3: membership is valid once the fee is paid).
  *
@@ -35,13 +36,13 @@ export function membershipState(u: Pick<User, "role" | "membershipStatus" | "pai
 export function membershipMessage(state: MembershipState): string {
   switch (state) {
     case "PENDING":
-      return "Din konto afventer godkendelse fra klubben. Du kan booke, så snart dit medlemskab er godkendt.";
+      return at("Din konto afventer godkendelse fra klubben. Du kan booke, så snart dit medlemskab er godkendt.");
     case "LAPSED":
-      return "Dit kontingent er udløbet. Kontakt kassereren, så du kan booke igen.";
+      return at("Dit kontingent er udløbet. Kontakt kassereren, så du kan booke igen.");
     case "ENDED":
-      return "Dit medlemskab er afsluttet. Kontakt klubben, hvis du vil være medlem igen.";
+      return at("Dit medlemskab er afsluttet. Kontakt klubben, hvis du vil være medlem igen.");
     case "ACTIVE":
-      return "Aktivt medlem.";
+      return at("Aktivt medlem.");
   }
 }
 

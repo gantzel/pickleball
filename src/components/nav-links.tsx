@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/lib/i18n-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -29,9 +30,10 @@ const ICONS: Record<NavItem["icon"], React.ReactNode> = {
 const isActive = (path: string, href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
 
 export function TopNav({ items }: { items: NavItem[] }) {
+  const t = useT();
   const path = usePathname();
   return (
-    <nav aria-label="Hovedmenu" className="hidden md:block">
+    <nav aria-label={t("Hovedmenu")} className="hidden md:block">
       <ul className="flex items-center gap-1">
         {items.map((i) => (
           <li key={i.href}>
@@ -50,9 +52,10 @@ export function TopNav({ items }: { items: NavItem[] }) {
 }
 
 export function BottomNav({ items }: { items: NavItem[] }) {
+  const t = useT();
   const path = usePathname();
   return (
-    <nav aria-label="Hovedmenu" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+    <nav aria-label={t("Hovedmenu")} className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
       <ul className="mx-auto flex max-w-lg">
         {items.map((i) => (
           <li key={i.href} className="flex-1">

@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/lib/i18n-react";
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -6,6 +7,7 @@ import { authClient } from "@/lib/auth-client";
 
 /** The avatar in the header: opens a small menu with the profile and Log ud. */
 export function UserMenu({ name, email, children }: { name: string; email: string; children: React.ReactNode }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -31,7 +33,7 @@ export function UserMenu({ name, email, children }: { name: string; email: strin
       <button
         type="button"
         className="rounded-full"
-        aria-label="Din konto"
+        aria-label={t("Din konto")}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
@@ -45,7 +47,7 @@ export function UserMenu({ name, email, children }: { name: string; email: strin
             <p className="truncate text-sm text-muted">{email}</p>
           </div>
           <Link href="/profil" role="menuitem" className="block px-4 py-2.5 hover:bg-court-soft" onClick={() => setOpen(false)}>
-            Profil
+            {t("Profil")}
           </Link>
           <button
             type="button"
@@ -58,7 +60,7 @@ export function UserMenu({ name, email, children }: { name: string; email: strin
               window.location.href = "/login";
             }}
           >
-            {pending ? "Logger ud…" : "Log ud"}
+            {pending ? t("Logger ud…") : t("Log ud")}
           </button>
         </div>
       )}

@@ -1,3 +1,4 @@
+import { getT, at } from "@/lib/i18n-react";
 import Link from "next/link";
 import { PageHeader } from "@/components/app-shell";
 import { SessionCalendar, type CalendarItem } from "@/components/session-calendar";
@@ -8,7 +9,10 @@ import { countTestSessions } from "@/server/admin";
 import { listSessionsAdmin } from "@/server/sessions";
 import { TestSessionsPanel } from "../controls";
 
-export const metadata = { title: "Træninger — admin" };
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("Træninger — admin") };
+}
 
 const TABS = [
   { key: "upcoming", label: "Kommende" },
@@ -26,6 +30,7 @@ const STATUS: Record<string, { label: string; tone: "go" | "alert" | "quiet" | "
 const dayKey = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Copenhagen", year: "numeric", month: "2-digit", day: "2-digit" });
 
 export default async function AdminSessions({ searchParams }: { searchParams: Promise<{ vis?: string; visning?: string }> }) {
+  const t = await getT();
   const { vis, visning } = await searchParams;
   // Calendar is the default view; the list has its own URL.
   const calendar = visning !== "liste";
@@ -47,7 +52,7 @@ export default async function AdminSessions({ searchParams }: { searchParams: Pr
       location: r.session.locationName,
       levelName: r.levelName,
       levelColor: r.levelColor,
-      status: r.session.status === "PUBLISHED" && held >= r.session.capacity ? "Fuld" : st.label,
+      status: r.session.status === "PUBLISHED" && held >= r.session.capacity ? at("Fuld") : st.label,
       tone: r.session.status === "PUBLISHED" && held >= r.session.capacity ? "wait" : st.tone,
       isDemo: r.session.isDemo,
       meta: `${held}/${r.session.capacity} booket${r.waitlisted ? `, ${r.waitlisted} venter` : ""}`,
@@ -56,18 +61,18 @@ export default async function AdminSessions({ searchParams }: { searchParams: Pr
   const firstMonth = items[0]?.day.slice(0, 7);
 
   const viewToggle = (
-    <div role="group" aria-label="Visning" className="inline-flex self-start rounded-full border border-line bg-surface p-1">
+    <div role="group" aria-label={t("Visning")} className="inline-flex self-start rounded-full border border-line bg-surface p-1">
       {[
-        { label: "Liste", href: "/admin/traeninger?visning=liste", on: !calendar },
-        { label: "Kalender", href: "/admin/traeninger", on: calendar },
+        { label: at("Liste"), href: "/admin/traeninger?visning=liste", on: !calendar },
+        { label: at("Kalender"), href: "/admin/traeninger", on: calendar },
       ].map((o) => (
         <Link
-          key={o.label}
+          key={t(o.label)}
           href={o.href}
           aria-current={o.on ? "page" : undefined}
           className="inline-flex min-h-[36px] items-center rounded-full px-4 text-sm font-semibold text-muted aria-[current=page]:bg-court aria-[current=page]:text-white"
         >
-          {o.label}
+          {t(o.label)}
         </Link>
       ))}
     </div>
@@ -76,11 +81,11 @@ export default async function AdminSessions({ searchParams }: { searchParams: Pr
   return (
     <>
       <PageHeader
-        title="Træninger"
+        title={t("Træninger")}
         actions={
           <div className="flex flex-wrap items-center gap-3">
             {viewToggle}
-            <Link href="/admin/traeninger/ny" className="btn btn-primary">Ny træning</Link>
+            <Link href="/admin/traeninger/ny" className="btn btn-primary">{t("Ny træning")}</Link>
           </div>
         }
       />
@@ -89,10 +94,10 @@ export default async function AdminSessions({ searchParams }: { searchParams: Pr
         <SessionCalendar items={items} today={today} hrefBase="/admin/traeninger/" minMonth={firstMonth && firstMonth < today.slice(0, 7) ? firstMonth : undefined} />
       ) : (
       <>
-      <nav aria-label="Vis" className="mb-5 flex gap-2">
-        {TABS.map((t) => (
-          <Link key={t.key} href={`/admin/traeninger?visning=liste&vis=${t.key}`} aria-current={t.key === tab.key ? "page" : undefined} className="inline-flex min-h-[40px] items-center rounded-full border border-line bg-surface px-4 text-sm font-semibold aria-[current=page]:border-court aria-[current=page]:bg-court aria-[current=page]:text-white">
-            {t.label}
+      <nav aria-label={t("Vis")} className="mb-5 flex gap-2">
+        {TABS.map((tb) => (
+          <Link key={tb.key} href={`/admin/traeninger?visning=liste&vis=${tb.key}`} aria-current={tb.key === tab.key ? "page" : undefined} className="inline-flex min-h-[40px] items-center rounded-full border border-line bg-surface px-4 text-sm font-semibold aria-[current=page]:border-court aria-[current=page]:bg-court aria-[current=page]:text-white">
+            {t(tb.label)}
           </Link>
         ))}
       </nav>
@@ -105,20 +110,20 @@ export default async function AdminSessions({ searchParams }: { searchParams: Pr
                 <div>
                   <p className="font-semibold">{r.session.title}</p>
                   <p className="text-sm text-muted">
-                    {formatShortDate(r.session.startsAt)}, {formatTimeRange(r.session.startsAt, r.session.endsAt)}, {r.session.locationName}, {r.levelName ? `${r.levelName} (${r.access})` : r.access}
+                    {formatShortDate(r.session.startsAt)}, {formatTimeRange(r.session.startsAt, r.session.endsAt)}, {r.session.locationName}, {r.levelName ? t(`${r.levelName} (${r.access})`) : r.access}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 text-sm">
                   <span className="num">{r.confirmed + r.offered}/{r.session.capacity}</span>
                   {r.waitlisted > 0 && <Chip tone="wait">{r.waitlisted} venter</Chip>}
                   {r.flagged > 0 && <Chip tone="wait">{r.flagged} markeret</Chip>}
-                  <Chip tone={st.tone}>{st.label}</Chip>
+                  <Chip tone={st.tone}>{t(st.label)}</Chip>
                 </div>
               </Link>
             </li>
           );
         })}
-        {rows.length === 0 && <li className="text-muted">Ingen træninger her.</li>}
+        {rows.length === 0 && <li className="text-muted">{t("Ingen træninger her.")}</li>}
       </ul>
       </>
       )}

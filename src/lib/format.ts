@@ -1,96 +1,82 @@
-/** Danish, Copenhagen-local formatting helpers (safe for server and client). */
+/** Copenhagen-local formatting helpers in the visitor's language (safe for server and client). */
+
+import { ambientLocale } from "./ambient-locale";
+import { intlLocale, translate, type Locale } from "./i18n";
 
 export const CLUB_TZ = "Europe/Copenhagen";
 
-const dateFmt = new Intl.DateTimeFormat("da-DK", {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-  timeZone: CLUB_TZ,
-});
-const shortDateFmt = new Intl.DateTimeFormat("da-DK", {
-  weekday: "short",
-  day: "numeric",
-  month: "short",
-  timeZone: CLUB_TZ,
-});
-const timeFmt = new Intl.DateTimeFormat("da-DK", {
-  hour: "2-digit",
-  minute: "2-digit",
-  timeZone: CLUB_TZ,
-});
-const dateTimeFmt = new Intl.DateTimeFormat("da-DK", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-  timeZone: CLUB_TZ,
-});
-const monthDayFmt = new Intl.DateTimeFormat("da-DK", {
-  day: "numeric",
-  month: "short",
-  timeZone: CLUB_TZ,
-});
+const cache = new Map<string, Intl.DateTimeFormat>();
+function dtf(opts: Intl.DateTimeFormatOptions, locale: Locale = ambientLocale()) {
+  const key = locale + JSON.stringify(opts);
+  let f = cache.get(key);
+  if (!f) cache.set(key, (f = new Intl.DateTimeFormat(intlLocale(locale), { timeZone: CLUB_TZ, ...opts })));
+  return f;
+}
+/** A date formatter in the visitor's language (for components with their own formats). */
+export const dateFormatter = dtf;
+const tr = (da: string) => translate(ambientLocale(), da);
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-export const formatDate = (d: Date) => cap(dateFmt.format(d));
-export const formatShortDate = (d: Date) => cap(shortDateFmt.format(d));
-export const formatTime = (d: Date) => timeFmt.format(d);
-export const formatDateTime = (d: Date) => dateTimeFmt.format(d);
-export const formatMonthDay = (d: Date) => monthDayFmt.format(d);
+export const formatDate = (d: Date) => cap(dtf({ weekday: "long", day: "numeric", month: "long" }).format(d));
+export const formatShortDate = (d: Date) => cap(dtf({ weekday: "short", day: "numeric", month: "short" }).format(d));
+export const formatTime = (d: Date) => dtf({ hour: "2-digit", minute: "2-digit", hour12: false }).format(d);
+export const formatDateTime = (d: Date) =>
+  dtf({ day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(d);
+export const formatMonthDay = (d: Date) => dtf({ day: "numeric", month: "short" }).format(d);
 export const formatTimeRange = (a: Date, b: Date) => `${formatTime(a)}–${formatTime(b)}`;
 
-/** DUPR ratings are shown with three decimals, Danish decimal comma. */
+/** Any number in the visitor's convention (decimal comma in Danish, point in English). */
+export const formatNumber = (n: number, opts?: Intl.NumberFormatOptions) => n.toLocaleString(intlLocale(ambientLocale()), opts);
+
+/** DUPR ratings are shown with three decimals. */
 export function formatRating(r: number | null | undefined): string {
   if (r === null || r === undefined || Number.isNaN(r)) return "–";
-  return r.toLocaleString("da-DK", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+  return formatNumber(r, { minimumFractionDigits: 3, maximumFractionDigits: 3 });
 }
 
 export function formatRatingRange(min: number | null, max: number | null): string {
   if (min !== null && max !== null) return `${formatRating(min)}–${formatRating(max)}`;
   if (min !== null) return `${formatRating(min)}+`;
-  if (max !== null) return `op til ${formatRating(max)}`;
-  return "Alle niveauer";
+  if (max !== null) return `${tr("op til")} ${formatRating(max)}`;
+  return tr("Alle niveauer");
 }
 
 /** Label for a rating band; `maxExclusive` bands (levels) read "3,000 – under 3,500". */
 export function formatBand(min: number | null, max: number | null, maxExclusive: boolean): string {
   if (!maxExclusive) return formatRatingRange(min, max);
-  if (min !== null && max !== null) return `${formatRating(min)} – under ${formatRating(max)}`;
+  if (min !== null && max !== null) return `${formatRating(min)} – ${tr("under")} ${formatRating(max)}`;
   if (min !== null) return `${formatRating(min)}+`;
-  if (max !== null) return `under ${formatRating(max)}`;
-  return "Alle niveauer";
+  if (max !== null) return `${tr("under")} ${formatRating(max)}`;
+  return tr("Alle niveauer");
 }
 
 type RuleLike =
   | { kind: "OPEN" | "ROSTER" | "DUPR_LINKED" }
   | { kind: "RATING"; min: number | null; max: number | null; maxExclusive: boolean };
 
-/** Short Danish description of who may book. */
+/** Short description of who may book. */
 export function ruleRangeLabel(rule: RuleLike): string {
   const base = baseRuleLabel(rule);
   if (!(rule as { premium?: boolean }).premium) return base;
-  return rule.kind === "OPEN" || rule.kind === "DUPR_LINKED" ? "Kræver DUPR+" : `${base} · DUPR+`;
+  return rule.kind === "OPEN" || rule.kind === "DUPR_LINKED" ? tr("Kræver DUPR+") : `${base} · DUPR+`;
 }
 
 function baseRuleLabel(rule: RuleLike): string {
   switch (rule.kind) {
     case "OPEN":
-      return "Åben for alle";
+      return tr("Åben for alle");
     case "ROSTER":
-      return "Holdets deltagere";
+      return tr("Holdets deltagere");
     case "DUPR_LINKED":
-      return "Kræver DUPR-profil";
+      return tr("Kræver DUPR-profil");
     case "RATING":
       return formatBand(rule.min, rule.max, rule.maxExclusive);
   }
 }
 
-const rtf = new Intl.RelativeTimeFormat("da-DK", { numeric: "auto" });
-
 export function formatRelative(d: Date, now = new Date()): string {
+  const rtf = new Intl.RelativeTimeFormat(intlLocale(ambientLocale()), { numeric: "auto" });
   const diffSec = Math.round((d.getTime() - now.getTime()) / 1000);
   const abs = Math.abs(diffSec);
   if (abs < 60) return rtf.format(diffSec, "second");
@@ -101,5 +87,5 @@ export function formatRelative(d: Date, now = new Date()): string {
 }
 
 export function pluralPlaces(n: number) {
-  return n === 1 ? "1 plads" : `${n} pladser`;
+  return n === 1 ? tr("1 plads") : tr(`${n} pladser`);
 }
