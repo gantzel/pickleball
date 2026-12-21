@@ -1,11 +1,11 @@
-/** The club's pickleball (perforated yellow ball), as in the wordmark. */
+/** The club's pickleball mark (lime perforations), on a dark green disc so it reads on any background. */
 export function Ball({ size = 26, className = "" }: { size?: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 26 26" aria-hidden="true" className={className}>
-      <circle cx="13" cy="13" r="12" fill="#d7e54b" stroke="#13221c" strokeWidth="1.5" />
-      {[[13, 6.5], [7.5, 11], [18.5, 11], [9.5, 17.5], [16.5, 17.5], [13, 13]].map(([x, y], i) => (
-        <circle key={i} cx={x} cy={y} r="1.6" fill="#13221c" opacity="0.85" />
-      ))}
+    <svg width={size} height={size} viewBox="-196 -196 392 392" aria-hidden="true" className={className}>
+      <circle r="196" fill="#15433a" />
+      <g fill="#d4ef3f">
+        <circle cx="0" cy="-75" r="34" /><circle cx="-75" cy="0" r="34" /><circle cx="75" cy="0" r="34" /><circle cx="0" cy="75" r="34" /><ellipse cx="-70" cy="-138" rx="30" ry="21" transform="rotate(-26.9 -70 -138)" /><ellipse cx="70" cy="-138" rx="30" ry="21" transform="rotate(26.9 70 -138)" /><ellipse cx="-135" cy="-78" rx="30" ry="21" transform="rotate(-60.0 -135 -78)" /><ellipse cx="135" cy="-78" rx="30" ry="21" transform="rotate(60.0 135 -78)" /><ellipse cx="-135" cy="78" rx="30" ry="21" transform="rotate(240.0 -135 78)" /><ellipse cx="135" cy="78" rx="30" ry="21" transform="rotate(120.0 135 78)" /><ellipse cx="-70" cy="138" rx="30" ry="21" transform="rotate(206.9 -70 138)" /><ellipse cx="70" cy="138" rx="30" ry="21" transform="rotate(153.1 70 138)" /><ellipse cx="0" cy="-171" rx="27" ry="8" transform="rotate(0.0 0 -171)" /><ellipse cx="-171" cy="0" rx="27" ry="8" transform="rotate(270.0 -171 0)" /><ellipse cx="171" cy="0" rx="27" ry="8" transform="rotate(90.0 171 0)" /><ellipse cx="0" cy="171" rx="27" ry="8" transform="rotate(180.0 0 171)" />
+      </g>
     </svg>
   );
 }
