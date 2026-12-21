@@ -11,8 +11,8 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1fr_minmax(0,560px)]">
       <aside aria-hidden="true" className="relative hidden overflow-hidden bg-court lg:block">
-        <p className="absolute left-16 right-16 top-16 z-10 max-w-md font-[family-name:var(--font-display)] text-3xl font-bold leading-tight text-white">
-          Play your level. Find your crew.
+        <p className="pointer-events-none absolute left-14 top-14 z-10 font-['Anton'] text-[clamp(3rem,5.6vw,5.5rem)] uppercase leading-[0.95] tracking-[0.01em] text-[#f3f1e6]">
+          Play your level.<br /><span className="text-[#d4ef3f]">Find your crew.</span>
         </p>
         <CourtArt className="absolute left-1/2 top-[22%] aspect-square w-[max(70dvh,min(100%,95dvh))] -translate-x-1/2" />
       </aside>
