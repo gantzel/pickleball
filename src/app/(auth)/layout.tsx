@@ -14,7 +14,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
         <p className="absolute left-16 right-16 top-16 z-10 max-w-md font-[family-name:var(--font-display)] text-3xl font-bold leading-tight text-white">
           Træn med spillere på dit niveau. Din DUPR-rating viser vejen.
         </p>
-        <CourtArt className="absolute inset-x-0 bottom-0 top-[24%] h-[76%] w-full" />
+        <CourtArt className="absolute left-1/2 top-[22%] aspect-square w-[max(70dvh,min(100%,95dvh))] -translate-x-1/2" />
       </aside>
       <main className="flex flex-col px-5 py-8 sm:px-10">
         <Link href="/login" className="self-start rounded-md"><Logo /></Link>
