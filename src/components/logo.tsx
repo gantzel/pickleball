@@ -14,7 +14,7 @@ export function Logo({ className = "" }: { className?: string }) {
   return (
     <span className={`inline-flex items-center gap-2 ${className}`}>
       <Ball />
-      <span className="font-[family-name:var(--font-display)] text-[1.05rem] font-bold leading-none tracking-tight">
+      <span className="font-[family-name:var(--font-logo)] text-[1.05rem] font-bold leading-none tracking-tight">
         Copenhagen Pickleball Collective
       </span>
     </span>
