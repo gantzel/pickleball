@@ -181,14 +181,14 @@ export function VenueExplorer({
               )}
               {!loggedIn && <p className="text-xs text-muted">{t("Log ind for at se kontaktpersoner.")}</p>}
               {current.website && (
-                <a href={current.website} target="_blank" rel="noopener noreferrer" className="btn btn-primary self-start">{t("Besøg {a}", { a: host(current.website) })}</a>
+                <a href={current.website} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm self-start">{t("Besøg {a}", { a: host(current.website) })}</a>
               )}
               {isAdmin && (
                 <div className="space-y-2 border-t border-line pt-3">
                   {current.pending ? (
                     <div className="flex gap-2">
-                      <button type="button" className="btn btn-primary" disabled={busy} onClick={() => run(() => reviewVenueAction(current.id, true))}>{t("Godkend")}</button>
-                      <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => run(() => reviewVenueAction(current.id, false), () => setSelected(null))}>{t("Afvis")}</button>
+                      <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => run(() => reviewVenueAction(current.id, true))}>{t("Godkend")}</button>
+                      <button type="button" className="btn btn-secondary btn-sm" disabled={busy} onClick={() => run(() => reviewVenueAction(current.id, false), () => setSelected(null))}>{t("Afvis")}</button>
                     </div>
                   ) : null}
                   <form
@@ -267,7 +267,7 @@ export function VenueExplorer({
               <input id="v-img" name="image" type="file" accept="image/jpeg,image/png,image/webp" className="block w-full text-sm" />
               <p className="hint">{t("JPG, PNG eller WebP, højst 5 MB. Brug kun billeder, I har ret til at bruge.")}</p>
             </div>
-            <button className="btn btn-primary" disabled={!pin || saving}>
+            <button className="btn btn-primary btn-sm" disabled={!pin || saving}>
               {saving ? t("Gemmer…") : isAdmin ? t("Tilføj til kortet") : t("Send forslag")}
             </button>
             {!isAdmin && <p className="hint">{t("En administrator godkender forslaget, før det vises for alle.")}</p>}

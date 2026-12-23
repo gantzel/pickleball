@@ -99,6 +99,12 @@
     transition: background-color 120ms, border-color 120ms;
     white-space: nowrap;
   }
+  /* Compact button for cards and small dialogs. */
+  .btn-sm {
+    min-height: 34px;
+    padding: 0 0.8rem;
+    font-size: 0.875rem;
+  }
   .btn:disabled {
     opacity: 0.55;
     cursor: not-allowed;
