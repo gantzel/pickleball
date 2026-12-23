@@ -5,6 +5,7 @@ import { useActionState, useEffect, useMemo, useState, useTransition } from "rea
 import { deleteVenueAction, reviewVenueAction, submitVenueAction } from "@/app/actions/venues";
 import { FormMessage } from "@/components/form-message";
 import { useT } from "@/lib/i18n-react";
+import { placeLine } from "./place-line";
 import type { Venue } from "./venue-map";
 
 const VenueMap = dynamic(() => import("./venue-map").then((m) => m.VenueMap), {
@@ -93,7 +94,7 @@ export function VenueExplorer({ venues, isAdmin }: { venues: Venue[]; isAdmin: b
                     <button type="button" className="block w-full text-left" onClick={() => setSelected(v.id)}>
                       <span className="font-semibold">{v.name}</span>
                       {v.pending && <span className="ml-2 rounded-full bg-wait-soft px-2 py-0.5 text-xs font-semibold text-wait">{t("Afventer godkendelse")}</span>}
-                      {(v.city || v.address) && <span className="block text-sm text-muted">{[v.address, v.city].filter(Boolean).join(", ")}</span>}
+                      {placeLine(v) && <span className="block text-sm text-muted">{placeLine(v)}</span>}
                     </button>
                     <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm">
                       {v.website && <a href={v.website} target="_blank" rel="noopener noreferrer" className="link">{host(v.website)}</a>}

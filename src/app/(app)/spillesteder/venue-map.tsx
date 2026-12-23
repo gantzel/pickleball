@@ -4,6 +4,7 @@ import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { useEffect, useRef } from "react";
 import { useT } from "@/lib/i18n-react";
+import { placeLine } from "./place-line";
 
 export interface Venue {
   id: string;
@@ -64,10 +65,10 @@ export function VenueMap({
   useEffect(() => {
     if (!box.current || map.current) return;
     const m = L.map(box.current, { zoomControl: true, scrollWheelZoom: true }).fitBounds(DENMARK);
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-      subdomains: "abcd",
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       maxZoom: 19,
+      className: "venue-tiles",
     }).addTo(m);
     m.on("click", (e) => {
       if (pickRef.current.picking) pickRef.current.onPick({ lat: +e.latlng.lat.toFixed(5), lng: +e.latlng.lng.toFixed(5) });
@@ -88,7 +89,7 @@ export function VenueMap({
     for (const v of venues) {
       const lines = [
         `<strong>${esc(v.name)}</strong>`,
-        v.address || v.city ? `<br>${esc([v.address, v.city].filter(Boolean).join(", "))}` : "",
+        placeLine(v) ? `<br>${esc(placeLine(v))}` : "",
         v.description ? `<br><span style="color:#52625b">${esc(v.description)}</span>` : "",
         v.website ? `<br><a href="${esc(v.website)}" target="_blank" rel="noopener noreferrer">${esc(t("Hjemmeside"))}</a>` : "",
         v.pending ? `<br><em>${esc(t("Afventer godkendelse"))}</em>` : "",
@@ -126,5 +127,11 @@ export function VenueMap({
     }
   }, [picking, pin]);
 
-  return <div ref={box} className="h-full w-full" role="application" aria-label={t("Kort over spillesteder i Danmark")} />;
+  return (
+    <>
+      {/* Quiet, greyish map so the club's green markers stand out. */}
+      <style>{`.venue-tiles{filter:grayscale(.85) contrast(.92) brightness(1.06)}`}</style>
+      <div ref={box} className="h-full w-full" role="application" aria-label={t("Kort over spillesteder i Danmark")} />
+    </>
+  );
 }
