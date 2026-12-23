@@ -579,6 +579,9 @@ export const venue = pgTable(
     contactEmail: text("contact_email"),
     /** Optional photo (key in file storage, 16:9 WebP). Public once the place is approved. */
     imageKey: text("image_key"),
+    /** The share image (og:image) the club's own website names; shown from their site, not copied. */
+    previewImageUrl: text("preview_image_url"),
+    previewCheckedAt: timestamp("preview_checked_at", { withTimezone: true }),
     lat: doublePrecision("lat").notNull(),
     lng: doublePrecision("lng").notNull(),
     status: venueStatusEnum("status").notNull().default("PENDING"),

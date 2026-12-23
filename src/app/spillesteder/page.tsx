@@ -3,6 +3,9 @@ import { getCurrentUser, toActor } from "@/server/current-user";
 import { listVenues } from "@/server/venues";
 import { VenueExplorer } from "./venue-explorer";
 
+/** Fetching share images from club websites can take a while. */
+export const maxDuration = 60;
+
 export async function generateMetadata() {
   const t = await getT();
   return { title: t("Spillesteder") };
@@ -23,6 +26,7 @@ export default async function VenuesPage() {
     contactPhone: v.contactPhone,
     contactEmail: v.contactEmail,
     image: v.imageKey ? `/api/spillesteder/billede/${v.imageKey}` : null,
+    preview: v.imageKey ? null : v.previewImageUrl,
     lat: v.lat,
     lng: v.lng,
     pending: v.status === "PENDING",
@@ -33,6 +37,7 @@ export default async function VenuesPage() {
       venues={venues}
       isAdmin={me?.role === "ADMIN"}
       loggedIn={!!me}
+      uncheckedSites={me?.role === "ADMIN" ? rows.filter((v) => v.website && !v.previewCheckedAt).length : 0}
       title={t("Spil pickleball i Danmark")}
       intro={t("Klubber og haller, hvor der spilles pickleball. Mangler din klub? Tilføj den selv.")}
       credit={t("Listen bygger på DGI's kort over pickleball i Danmark og bliver suppleret af medlemmerne.")}

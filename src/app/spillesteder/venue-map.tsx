@@ -16,6 +16,8 @@ export interface Venue {
   contactPhone: string | null;
   contactEmail: string | null;
   image: string | null;
+  /** Share image from the club's own website, shown from there. */
+  preview: string | null;
   lat: number;
   lng: number;
   pending: boolean;

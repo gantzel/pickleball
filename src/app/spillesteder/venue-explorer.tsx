@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useActionState, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { deleteVenueAction, reviewVenueAction, setVenueImageAction, submitVenueAction } from "@/app/actions/venues";
+import { deleteVenueAction, fetchVenuePreviewsAction, reviewVenueAction, setVenueImageAction, submitVenueAction } from "@/app/actions/venues";
 import { FormMessage } from "@/components/form-message";
 import { useT } from "@/lib/i18n-react";
 import { placeLine } from "./place-line";
@@ -20,6 +20,7 @@ export function VenueExplorer({
   venues,
   isAdmin,
   loggedIn,
+  uncheckedSites,
   title,
   intro,
   credit,
@@ -27,6 +28,7 @@ export function VenueExplorer({
   venues: Venue[];
   isAdmin: boolean;
   loggedIn: boolean;
+  uncheckedSites: number;
   title: string;
   intro: string;
   credit: string;
@@ -113,6 +115,11 @@ export function VenueExplorer({
               <p className="absolute inset-x-0 top-full z-[1000] mt-1 rounded-[12px] border border-line bg-white px-4 py-3 text-sm text-muted shadow-lg">{t("Ingen steder matcher søgningen.")}</p>
             )}
           </div>
+          {isAdmin && uncheckedSites > 0 && (
+            <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => run(() => fetchVenuePreviewsAction())}>
+              {busy ? t("Henter…") : t("Hent billeder fra hjemmesider ({a})", { a: uncheckedSites })}
+            </button>
+          )}
           {isAdmin && pendingCount > 0 && (
             <button type="button" aria-pressed={onlyPending} onClick={() => setOnlyPending((x) => !x)} className={`btn ${onlyPending ? "btn-primary" : "btn-secondary"}`}>
               {t("Forslag ({a})", { a: pendingCount })}
@@ -133,10 +140,27 @@ export function VenueExplorer({
 
         {current && !adding && (
           <article className="absolute bottom-3 left-3 right-3 z-[500] max-h-[calc(100%-1.5rem)] overflow-y-auto rounded-[16px] bg-white shadow-xl sm:bottom-auto sm:right-auto sm:top-3 sm:w-[22rem]">
-            {current.image && (
+            {current.image ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={current.image} alt="" className="aspect-[16/9] w-full object-cover" />
-            )}
+            ) : current.preview ? (
+              <figure className="relative">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={current.preview}
+                  alt=""
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  className="aspect-[16/9] w-full bg-paper object-cover"
+                  onError={(e) => ((e.currentTarget.parentElement as HTMLElement).style.display = "none")}
+                />
+                {current.website && (
+                  <figcaption className="absolute bottom-1.5 right-2 rounded bg-black/55 px-1.5 py-0.5 text-[0.7rem] text-white">
+                    {t("Billede: {a}", { a: host(current.website) })}
+                  </figcaption>
+                )}
+              </figure>
+            ) : null}
             <div className="space-y-2 p-4">
               <div className="flex items-start justify-between gap-3">
                 <h2 className="font-[family-name:var(--font-display)] text-xl font-bold leading-snug">{current.name}</h2>

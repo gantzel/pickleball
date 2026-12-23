@@ -1,4 +1,4 @@
-import { and, asc, eq, or } from "drizzle-orm";
+import { and, asc, eq, isNotNull, isNull, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { venue } from "@/db/schema";
@@ -7,6 +7,7 @@ import { requireAdmin, type Actor } from "./actor";
 import { audit } from "./audit";
 import { Effects } from "./effects";
 import { notifyAdmins } from "./notify";
+import { shareImageFor } from "./link-preview";
 import { deleteAvatarFile, processCover } from "./uploads";
 
 export type VenueRow = typeof venue.$inferSelect;
@@ -53,7 +54,11 @@ export async function submitVenue(actor: Actor, raw: unknown, image?: Buffer) {
   const v = parsed.data;
   const status = actor.role === "ADMIN" ? "APPROVED" : "PENDING";
   const imageKey = image?.length ? await processCover(image) : null;
-  const [row] = await db.insert(venue).values({ ...v, imageKey, status, createdById: actor.id }).returning({ id: venue.id });
+  const previewImageUrl = v.website ? await shareImageFor(v.website) : null;
+  const [row] = await db
+    .insert(venue)
+    .values({ ...v, imageKey, previewImageUrl, previewCheckedAt: v.website ? new Date() : null, status, createdById: actor.id })
+    .returning({ id: venue.id });
   await audit(db, { actorId: actor.id, action: "venue.submit", targetType: "venue", targetId: row.id, metadata: { name: v.name, status } });
   if (status === "PENDING") {
     const effects = new Effects();
@@ -100,4 +105,27 @@ export async function deleteVenue(actor: Actor, id: string) {
   if (!row) throw new DomainError("NOT_FOUND", "Spillestedet findes ikke.");
   if (row.imageKey) await deleteAvatarFile(row.imageKey);
   await audit(db, { actorId: actor.id, action: "venue.delete", targetType: "venue", targetId: id, metadata: { name: row.name } });
+}
+
+/**
+ * Looks up the share image on the websites of places not checked yet, a batch at
+ * a time (the function has a time limit). Returns how many are left to check.
+ */
+export async function fetchVenuePreviews(actor: Actor | null, batch = 25) {
+  if (actor) requireAdmin(actor);
+  const todo = await db
+    .select({ id: venue.id, website: venue.website })
+    .from(venue)
+    .where(and(isNotNull(venue.website), isNull(venue.previewCheckedAt)))
+    .limit(batch);
+  let found = 0;
+  await Promise.all(
+    todo.map(async (v) => {
+      const img = await shareImageFor(v.website!);
+      if (img) found++;
+      await db.update(venue).set({ previewImageUrl: img, previewCheckedAt: new Date() }).where(eq(venue.id, v.id));
+    }),
+  );
+  const [{ left }] = await db.select({ left: sql<number>`count(*)::int` }).from(venue).where(and(isNotNull(venue.website), isNull(venue.previewCheckedAt)));
+  return { checked: todo.length, found, left };
 }

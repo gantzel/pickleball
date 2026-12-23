@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { toActionResult, type ActionResult } from "@/lib/errors";
 import { requireAdminUser, requireUser, toActor } from "@/server/current-user";
-import { deleteVenue, reviewVenue, setVenueImage, submitVenue } from "@/server/venues";
+import { deleteVenue, fetchVenuePreviews, reviewVenue, setVenueImage, submitVenue } from "@/server/venues";
 
 const FIELDS = ["name", "city", "address", "website", "description", "contactName", "contactPhone", "contactEmail", "lat", "lng"] as const;
 
@@ -41,5 +41,18 @@ export async function setVenueImageAction(form: FormData): Promise<ActionResult<
   const image = form.get("remove") === "1" ? null : file instanceof File && file.size > 0 ? Buffer.from(await file.arrayBuffer()) : null;
   const res = await toActionResult(() => setVenueImage(actor, id, image), image ? "Billedet er gemt." : "Billedet er fjernet.");
   revalidatePath("/spillesteder");
+  return res;
+}
+
+export async function fetchVenuePreviewsAction(): Promise<ActionResult<{ left: number }>> {
+  const actor = toActor(await requireAdminUser());
+  let found = 0;
+  const res = await toActionResult(async () => {
+    const r = await fetchVenuePreviews(actor);
+    found = r.found;
+    return { left: r.left };
+  });
+  revalidatePath("/spillesteder");
+  if (res.ok && res.data) res.message = `${found} billeder fundet. ${res.data.left} hjemmesider mangler at blive tjekket.`;
   return res;
 }
