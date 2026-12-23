@@ -27,7 +27,7 @@ export const en: Record<string, string> = {
   "navn, telefon og e-mail på kontaktpersoner for klubber på kortet over spillesteder, som klubberne selv har offentliggjort eller har sagt ja til. Oplysningerne vises kun for medlemmer, der er logget ind, og fjernes, hvis personen beder om det.": "name, phone and email of contact persons for clubs on the map of places to play, which the clubs have published themselves or agreed to. The information is only shown to logged-in members and is removed if the person asks.",
   "Spillesteder": "Places to play",
   "Spil pickleball i Danmark": "Play pickleball in Denmark",
-  "Klubber og haller, hvor der spilles pickleball. Mangler din klub? Tilføj den selv.": "Clubs and halls where pickleball is played. Is your club missing? Add it yourself.",
+  "{a} klubber og haller i Danmark, hvor der spilles pickleball. Mangler din klub? Tilføj den selv.": "{a} clubs and halls in Denmark where pickleball is played. Is your club missing? Add it yourself.",
   "Kun administratorer kan se siden, indtil den bliver gjort offentlig.": "Only administrators can see this page until it's made public.",
   "Listen bygger på DGI's kort over pickleball i Danmark og bliver suppleret af medlemmerne.": "The list is based on DGI's map of pickleball in Denmark and is added to by members.",
   "Fjern {a} fra kortet?": "Remove {a} from the map?",

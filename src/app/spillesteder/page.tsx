@@ -41,7 +41,9 @@ export default async function VenuesPage() {
       loggedIn={!!me}
       uncheckedSites={me?.role === "ADMIN" ? rows.filter((v) => !v.imageKey && !v.previewCheckedAt).length : 0}
       title={t("Spil pickleball i Danmark")}
-      intro={t("Klubber og haller, hvor der spilles pickleball. Mangler din klub? Tilføj den selv.")}
+      intro={t("{a} klubber og haller i Danmark, hvor der spilles pickleball. Mangler din klub? Tilføj den selv.", {
+        a: String(rows.filter((v) => v.status === "APPROVED").length),
+      })}
     />
   );
 }
