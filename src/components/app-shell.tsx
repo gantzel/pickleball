@@ -12,7 +12,8 @@ import { BottomNav, TopNav, type NavItem } from "./nav-links";
 import { Toaster } from "./toaster";
 import { UserMenu } from "./user-menu";
 
-export async function AppShell({ user, children }: { user: CurrentUser; children: React.ReactNode }) {
+/** `flush`: no footer and no bottom padding, for pages that end in a full-width map. */
+export async function AppShell({ user, children, flush = false }: { user: CurrentUser; children: React.ReactNode; flush?: boolean }) {
   const t = await getT();
   const [{ n }] = await db
     .select({ n: count() })
@@ -61,10 +62,10 @@ export async function AppShell({ user, children }: { user: CurrentUser; children
           </div>
         </div>
       </header>
-      <main id="indhold" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-10">
+      <main id="indhold" className={`mx-auto w-full max-w-6xl flex-1 px-4 pt-6 sm:px-6 sm:pt-10 ${flush ? "pb-0" : "pb-6 sm:pb-10"}`}>
         {children}
       </main>
-      <footer className="mx-auto w-full max-w-6xl px-4 pb-28 text-sm text-muted sm:px-6 md:pb-8">
+      {!flush && <footer className="mx-auto w-full max-w-6xl px-4 pb-28 text-sm text-muted sm:px-6 md:pb-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <nav aria-label={t("Om sitet")} className="flex flex-wrap gap-x-5 gap-y-1">
             <Link href="/kontakt" className="link">{t("Kontakt og support")}</Link>
@@ -72,7 +73,7 @@ export async function AppShell({ user, children }: { user: CurrentUser; children
           </nav>
           <LanguageSwitch />
         </div>
-      </footer>
+      </footer>}
       <Toaster />
       <BottomNav items={items.slice(0, 5)} />
     </div>

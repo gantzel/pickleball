@@ -133,7 +133,7 @@ export function VenueExplorer({
       {note && <p role="status" className="mb-3 text-sm font-medium text-court">{note}</p>}
 
       {/* Full width of the screen, whatever the page container is. */}
-      <div className="relative left-1/2 h-[calc(100dvh-15rem)] min-h-[30rem] w-screen -translate-x-1/2 overflow-hidden border-y border-line">
+      <div className="relative left-1/2 h-[calc(100dvh-19rem)] min-h-[26rem] w-screen -translate-x-1/2 overflow-hidden border-t border-line md:h-[calc(100dvh-13.5rem)]">
         <VenueMap venues={onMap} selected={selected} onSelect={(id) => { setSelected(id); setAdding(false); }} picking={adding} pin={pin} onPick={setPin} onBackground={() => setSelected(null)} />
 
         {current && !adding && (
