@@ -92,6 +92,13 @@
       "when": 1798028957137,
       "tag": "0012_venue_contacts",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798029810249,
+      "tag": "0013_venue_image",
+      "breakpoints": true
     }
   ]
 }

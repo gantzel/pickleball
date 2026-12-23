@@ -7,6 +7,7 @@ import { requireAdmin, type Actor } from "./actor";
 import { audit } from "./audit";
 import { Effects } from "./effects";
 import { notifyAdmins } from "./notify";
+import { deleteAvatarFile, processCover } from "./uploads";
 
 export type VenueRow = typeof venue.$inferSelect;
 
@@ -46,12 +47,13 @@ const venueInput = z.object({
 });
 
 /** A member suggests a place (waits for an admin); an admin adds it directly. */
-export async function submitVenue(actor: Actor, raw: unknown) {
+export async function submitVenue(actor: Actor, raw: unknown, image?: Buffer) {
   const parsed = venueInput.safeParse(raw);
   if (!parsed.success) throw new DomainError("VALIDATION", parsed.error.issues[0]?.message ?? "Ugyldige oplysninger");
   const v = parsed.data;
   const status = actor.role === "ADMIN" ? "APPROVED" : "PENDING";
-  const [row] = await db.insert(venue).values({ ...v, status, createdById: actor.id }).returning({ id: venue.id });
+  const imageKey = image?.length ? await processCover(image) : null;
+  const [row] = await db.insert(venue).values({ ...v, imageKey, status, createdById: actor.id }).returning({ id: venue.id });
   await audit(db, { actorId: actor.id, action: "venue.submit", targetType: "venue", targetId: row.id, metadata: { name: v.name, status } });
   if (status === "PENDING") {
     const effects = new Effects();
@@ -75,9 +77,27 @@ export async function reviewVenue(actor: Actor, id: string, approve: boolean) {
   await audit(db, { actorId: actor.id, action: approve ? "venue.approve" : "venue.reject", targetType: "venue", targetId: id, metadata: { name: row.name } });
 }
 
+/** Admins set or remove a place's photo (null removes it). */
+export async function setVenueImage(actor: Actor, id: string, image: Buffer | null) {
+  requireAdmin(actor);
+  const [old] = await db.select({ imageKey: venue.imageKey }).from(venue).where(eq(venue.id, id));
+  if (!old) throw new DomainError("NOT_FOUND", "Spillestedet findes ikke.");
+  const key = image ? await processCover(image) : null;
+  await db.update(venue).set({ imageKey: key, updatedAt: new Date() }).where(eq(venue.id, id));
+  if (old.imageKey) await deleteAvatarFile(old.imageKey);
+  await audit(db, { actorId: actor.id, action: "venue.image", targetType: "venue", targetId: id });
+}
+
+/** Whether a stored photo may be shown to visitors who aren't logged in. */
+export async function isPublicVenueImage(key: string) {
+  const [row] = await db.select({ id: venue.id }).from(venue).where(and(eq(venue.imageKey, key), eq(venue.status, "APPROVED")));
+  return !!row;
+}
+
 export async function deleteVenue(actor: Actor, id: string) {
   requireAdmin(actor);
-  const [row] = await db.delete(venue).where(eq(venue.id, id)).returning({ name: venue.name });
+  const [row] = await db.delete(venue).where(eq(venue.id, id)).returning({ name: venue.name, imageKey: venue.imageKey });
   if (!row) throw new DomainError("NOT_FOUND", "Spillestedet findes ikke.");
+  if (row.imageKey) await deleteAvatarFile(row.imageKey);
   await audit(db, { actorId: actor.id, action: "venue.delete", targetType: "venue", targetId: id, metadata: { name: row.name } });
 }

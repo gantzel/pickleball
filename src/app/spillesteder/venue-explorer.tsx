@@ -2,11 +2,11 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useActionState, useEffect, useMemo, useState, useTransition } from "react";
-import { deleteVenueAction, reviewVenueAction, submitVenueAction } from "@/app/actions/venues";
+import { useActionState, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { deleteVenueAction, reviewVenueAction, setVenueImageAction, submitVenueAction } from "@/app/actions/venues";
 import { FormMessage } from "@/components/form-message";
 import { useT } from "@/lib/i18n-react";
-import { contactLine, placeLine } from "./place-line";
+import { placeLine } from "./place-line";
 import type { Venue } from "./venue-map";
 
 const VenueMap = dynamic(() => import("./venue-map").then((m) => m.VenueMap), {
@@ -16,57 +16,221 @@ const VenueMap = dynamic(() => import("./venue-map").then((m) => m.VenueMap), {
 
 const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, "");
 
-export function VenueExplorer({ venues, isAdmin, loggedIn }: { venues: Venue[]; isAdmin: boolean; loggedIn: boolean }) {
+export function VenueExplorer({
+  venues,
+  isAdmin,
+  loggedIn,
+  title,
+  intro,
+  credit,
+}: {
+  venues: Venue[];
+  isAdmin: boolean;
+  loggedIn: boolean;
+  title: string;
+  intro: string;
+  credit: string;
+}) {
   const t = useT();
   const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
+  const [onlyPending, setOnlyPending] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [pin, setPin] = useState<{ lat: number; lng: number } | null>(null);
   const [state, formAction, saving] = useActionState(submitVenueAction, null);
-  const [pending, start] = useTransition();
+  const [busy, start] = useTransition();
+  const [note, setNote] = useState<string | null>(null);
+  const searchBox = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (state?.ok) {
       setAdding(false);
       setPin(null);
+      setNote(state.message ? t(state.message) : null);
     }
-  }, [state]);
+  }, [state, t]);
 
-  const shown = useMemo(() => {
+  useEffect(() => {
+    const close = (e: MouseEvent) => searchBox.current && !searchBox.current.contains(e.target as Node) && setOpen(false);
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, []);
+
+  const pendingCount = venues.filter((v) => v.pending).length;
+  const onMap = useMemo(() => (onlyPending ? venues.filter((v) => v.pending) : venues), [venues, onlyPending]);
+  const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list = q ? venues.filter((v) => `${v.name} ${v.city ?? ""} ${v.address ?? ""}`.toLowerCase().includes(q)) : venues;
-    return [...list].sort((a, b) => Number(b.pending) - Number(a.pending) || a.name.localeCompare(b.name, "da"));
+    if (!q) return [];
+    return venues.filter((v) => `${v.name} ${v.city ?? ""} ${v.address ?? ""}`.toLowerCase().includes(q)).slice(0, 8);
   }, [venues, query]);
+  const current = venues.find((v) => v.id === selected) ?? null;
 
-  const review = (id: string, approve: boolean) => start(async () => void (await reviewVenueAction(id, approve)));
-  const remove = (id: string, name: string) => {
-    if (confirm(t("Fjern {a} fra kortet?", { a: name }))) start(async () => void (await deleteVenueAction(id)));
-  };
+  const run = (fn: () => Promise<{ ok: boolean; message?: string }>, after?: () => void) =>
+    start(async () => {
+      const r = await fn();
+      setNote(r.message ? t(r.message) : null);
+      if (r.ok) after?.();
+    });
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
-      <aside className="panel flex max-h-[70dvh] min-h-[24rem] flex-col overflow-hidden lg:order-none">
-        {adding ? (
-          <form action={formAction} className="flex flex-1 flex-col gap-3 overflow-y-auto p-4">
+    <>
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+        <div className="max-w-xl">
+          <h1 className="font-[family-name:var(--font-display)] text-[2.1rem] font-bold leading-tight sm:text-[2.5rem]">{title}</h1>
+          <p className="mt-1 text-muted">{intro}</p>
+        </div>
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+          <div ref={searchBox} className="relative flex-1 sm:w-72 sm:flex-none">
+            <label htmlFor="v-search" className="sr-only">{t("Søg efter klub eller by")}</label>
+            <input
+              id="v-search"
+              type="search"
+              autoComplete="off"
+              value={query}
+              onChange={(e) => { setQuery(e.target.value); setOpen(true); }}
+              onFocus={() => setOpen(true)}
+              placeholder={t("Søg efter klub eller by")}
+              className="field"
+            />
+            {open && matches.length > 0 && (
+              <ul className="absolute inset-x-0 top-full z-[1000] mt-1 max-h-80 overflow-y-auto rounded-[12px] border border-line bg-white py-1 shadow-lg">
+                {matches.map((v) => (
+                  <li key={v.id}>
+                    <button
+                      type="button"
+                      className="block w-full px-4 py-2 text-left hover:bg-court-soft"
+                      onClick={() => { setSelected(v.id); setOpen(false); setQuery(v.name); }}
+                    >
+                      <span className="font-medium">{v.name}</span>
+                      {placeLine(v) && <span className="block text-sm text-muted">{placeLine(v)}</span>}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {open && query.trim() && matches.length === 0 && (
+              <p className="absolute inset-x-0 top-full z-[1000] mt-1 rounded-[12px] border border-line bg-white px-4 py-3 text-sm text-muted shadow-lg">{t("Ingen steder matcher søgningen.")}</p>
+            )}
+          </div>
+          {isAdmin && pendingCount > 0 && (
+            <button type="button" aria-pressed={onlyPending} onClick={() => setOnlyPending((x) => !x)} className={`btn ${onlyPending ? "btn-primary" : "btn-secondary"}`}>
+              {t("Forslag ({a})", { a: pendingCount })}
+            </button>
+          )}
+          {loggedIn ? (
+            <button type="button" className="btn btn-primary" onClick={() => { setAdding(true); setSelected(null); }}>{t("Tilføj et spillested")}</button>
+          ) : (
+            <Link href="/login?next=/spillesteder" className="btn btn-secondary">{t("Log ind for at tilføje")}</Link>
+          )}
+        </div>
+      </div>
+      {note && <p role="status" className="mb-3 text-sm font-medium text-court">{note}</p>}
+
+      {/* Full width of the screen, whatever the page container is. */}
+      <div className="relative left-1/2 h-[calc(100dvh-15rem)] min-h-[30rem] w-screen -translate-x-1/2 overflow-hidden border-y border-line">
+        <VenueMap venues={onMap} selected={selected} onSelect={(id) => { setSelected(id); setAdding(false); }} picking={adding} pin={pin} onPick={setPin} onBackground={() => setSelected(null)} />
+
+        {current && !adding && (
+          <article className="absolute bottom-3 left-3 right-3 z-[500] max-h-[calc(100%-1.5rem)] overflow-y-auto rounded-[16px] bg-white shadow-xl sm:bottom-auto sm:right-auto sm:top-3 sm:w-[22rem]">
+            {current.image && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={current.image} alt="" className="aspect-[16/9] w-full object-cover" />
+            )}
+            <div className="space-y-2 p-4">
+              <div className="flex items-start justify-between gap-3">
+                <h2 className="font-[family-name:var(--font-display)] text-xl font-bold leading-snug">{current.name}</h2>
+                <button type="button" aria-label={t("Luk")} className="-mr-1 -mt-1 rounded-full p-1 text-muted hover:bg-paper" onClick={() => setSelected(null)}>
+                  <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+                </button>
+              </div>
+              {current.pending && <span className="inline-block rounded-full bg-wait-soft px-2 py-0.5 text-xs font-semibold text-wait">{t("Afventer godkendelse")}</span>}
+              {placeLine(current) && <p className="text-sm text-muted">{placeLine(current)}</p>}
+              {current.description && <p className="text-[0.95rem]">{current.description}</p>}
+              {(current.contactName || current.contactPhone || current.contactEmail) && (
+                <div className="rounded-[10px] bg-paper p-3 text-sm">
+                  <p className="font-semibold">{t("Kontakt")}</p>
+                  {current.contactName && <p>{current.contactName}</p>}
+                  {current.contactPhone && <p><a className="link" href={`tel:${current.contactPhone.replace(/\s/g, "")}`}>{current.contactPhone}</a></p>}
+                  {current.contactEmail && <p><a className="link" href={`mailto:${current.contactEmail}`}>{current.contactEmail}</a></p>}
+                </div>
+              )}
+              {!loggedIn && <p className="text-xs text-muted">{t("Log ind for at se kontaktpersoner.")}</p>}
+              {current.website && (
+                <a href={current.website} target="_blank" rel="noopener noreferrer" className="btn btn-secondary w-full">{t("Besøg {a}", { a: host(current.website) })}</a>
+              )}
+              {isAdmin && (
+                <div className="space-y-2 border-t border-line pt-3">
+                  {current.pending ? (
+                    <div className="flex gap-2">
+                      <button type="button" className="btn btn-primary flex-1" disabled={busy} onClick={() => run(() => reviewVenueAction(current.id, true))}>{t("Godkend")}</button>
+                      <button type="button" className="btn btn-secondary flex-1" disabled={busy} onClick={() => run(() => reviewVenueAction(current.id, false), () => setSelected(null))}>{t("Afvis")}</button>
+                    </div>
+                  ) : null}
+                  <form
+                    className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm"
+                    onSubmit={(e) => e.preventDefault()}
+                  >
+                    <label className="link cursor-pointer">
+                      {current.image ? t("Skift billede") : t("Tilføj billede")}
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        className="sr-only"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (!f) return;
+                          const fd = new FormData();
+                          fd.set("id", current.id);
+                          fd.set("image", f);
+                          run(() => setVenueImageAction(fd));
+                        }}
+                      />
+                    </label>
+                    {current.image && (
+                      <button type="button" className="link" disabled={busy} onClick={() => { const fd = new FormData(); fd.set("id", current.id); fd.set("remove", "1"); run(() => setVenueImageAction(fd)); }}>{t("Fjern billede")}</button>
+                    )}
+                    <button type="button" className="link text-alert" disabled={busy} onClick={() => confirm(t("Fjern {a} fra kortet?", { a: current.name })) && run(() => deleteVenueAction(current.id), () => setSelected(null))}>{t("Fjern fra kortet")}</button>
+                  </form>
+                </div>
+              )}
+            </div>
+          </article>
+        )}
+
+        {adding && (
+          <form action={formAction} className="absolute bottom-3 left-3 right-3 z-[500] max-h-[calc(100%-1.5rem)] space-y-3 overflow-y-auto rounded-[16px] bg-white p-4 shadow-xl sm:bottom-auto sm:right-auto sm:top-3 sm:w-[22rem]">
             <div className="flex items-center justify-between">
               <h2 className="font-[family-name:var(--font-display)] text-lg font-bold">{t("Tilføj et spillested")}</h2>
-              <button type="button" className="link text-sm" onClick={() => { setAdding(false); setPin(null); }}>
-                {t("Annullér")}
-              </button>
+              <button type="button" className="link text-sm" onClick={() => { setAdding(false); setPin(null); }}>{t("Annullér")}</button>
             </div>
             <p className={`rounded-[10px] p-3 text-sm ${pin ? "bg-court-soft" : "bg-ball-soft font-medium"}`}>
               {pin ? t("Placering valgt. Klik igen på kortet for at flytte den.") : t("Klik på kortet, hvor der spilles.")}
             </p>
             <input type="hidden" name="lat" value={pin?.lat ?? ""} />
             <input type="hidden" name="lng" value={pin?.lng ?? ""} />
-            <label className="label" htmlFor="v-name">{t("Klub eller hal")}</label>
-            <input id="v-name" name="name" required minLength={2} maxLength={100} className="field" />
-            <label className="label" htmlFor="v-city">{t("By")}</label>
-            <input id="v-city" name="city" maxLength={80} className="field" />
-            <label className="label" htmlFor="v-address">{t("Adresse (valgfrit)")}</label>
-            <input id="v-address" name="address" maxLength={160} className="field" />
-            <label className="label" htmlFor="v-web">{t("Hjemmeside eller Facebook-side")}</label>
-            <input id="v-web" name="website" type="url" inputMode="url" placeholder="https://" maxLength={300} className="field" />
+            <div>
+              <label className="label" htmlFor="v-name">{t("Klub eller hal")}</label>
+              <input id="v-name" name="name" required minLength={2} maxLength={100} className="field" />
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="label" htmlFor="v-city">{t("By")}</label>
+                <input id="v-city" name="city" maxLength={80} className="field" />
+              </div>
+              <div>
+                <label className="label" htmlFor="v-address">{t("Adresse (valgfrit)")}</label>
+                <input id="v-address" name="address" maxLength={160} className="field" />
+              </div>
+            </div>
+            <div>
+              <label className="label" htmlFor="v-web">{t("Hjemmeside eller Facebook-side")}</label>
+              <input id="v-web" name="website" type="url" inputMode="url" placeholder="https://" maxLength={300} className="field" />
+            </div>
+            <div>
+              <label className="label" htmlFor="v-desc">{t("Om stedet (valgfrit)")}</label>
+              <textarea id="v-desc" name="description" rows={3} maxLength={600} className="field" placeholder={t("Fx spilletider, antal baner, om nye er velkomne")} />
+            </div>
             <fieldset className="space-y-2">
               <legend className="label">{t("Kontaktperson (valgfrit)")}</legend>
               <input name="contactName" aria-label={t("Navn")} placeholder={t("Navn")} maxLength={80} className="field" />
@@ -74,64 +238,20 @@ export function VenueExplorer({ venues, isAdmin, loggedIn }: { venues: Venue[]; 
               <input name="contactEmail" type="email" aria-label={t("E-mail")} placeholder={t("E-mail")} maxLength={120} className="field" />
               <p className="hint">{t("Vises for medlemmer, der er logget ind. Spørg personen først.")}</p>
             </fieldset>
-            <label className="label" htmlFor="v-desc">{t("Om stedet (valgfrit)")}</label>
-            <textarea id="v-desc" name="description" rows={3} maxLength={600} className="field" placeholder={t("Fx spilletider, antal baner, om nye er velkomne")} />
-            <button className="btn btn-primary mt-1" disabled={!pin || saving}>
+            <div>
+              <label className="label" htmlFor="v-img">{t("Billede (valgfrit)")}</label>
+              <input id="v-img" name="image" type="file" accept="image/jpeg,image/png,image/webp" className="block w-full text-sm" />
+              <p className="hint">{t("JPG, PNG eller WebP, højst 5 MB. Brug kun billeder, I har ret til at bruge.")}</p>
+            </div>
+            <button className="btn btn-primary w-full" disabled={!pin || saving}>
               {saving ? t("Gemmer…") : isAdmin ? t("Tilføj til kortet") : t("Send forslag")}
             </button>
             {!isAdmin && <p className="hint">{t("En administrator godkender forslaget, før det vises for alle.")}</p>}
             <FormMessage state={state} />
           </form>
-        ) : (
-          <>
-            <div className="space-y-3 border-b border-line p-4">
-              <label htmlFor="v-search" className="sr-only">{t("Søg efter klub eller by")}</label>
-              <input id="v-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("Søg efter klub eller by")} className="field" />
-              <div className="flex items-center justify-between gap-2 text-sm">
-                <span className="text-muted">{t("{a} steder", { a: shown.length })}</span>
-                {loggedIn ? (
-                  <button type="button" className="btn btn-secondary" onClick={() => setAdding(true)}>
-                    {t("Tilføj et spillested")}
-                  </button>
-                ) : (
-                  <Link href="/login?next=/spillesteder" className="btn btn-secondary">{t("Log ind for at tilføje")}</Link>
-                )}
-              </div>
-              {state?.ok && <FormMessage state={state} />}
-            </div>
-            <ul className="flex-1 divide-y divide-line overflow-y-auto">
-              {shown.map((v) => (
-                <li key={v.id} className={selected === v.id ? "bg-court-soft" : ""}>
-                  <div className="px-4 py-3">
-                    <button type="button" className="block w-full text-left" onClick={() => setSelected(v.id)}>
-                      <span className="font-semibold">{v.name}</span>
-                      {v.pending && <span className="ml-2 rounded-full bg-wait-soft px-2 py-0.5 text-xs font-semibold text-wait">{t("Afventer godkendelse")}</span>}
-                      {placeLine(v) && <span className="block text-sm text-muted">{placeLine(v)}</span>}
-                      {contactLine(v) && <span className="block text-sm text-muted">{t("Kontakt:")} {contactLine(v)}</span>}
-                    </button>
-                    <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-                      {v.website && <a href={v.website} target="_blank" rel="noopener noreferrer" className="link">{host(v.website)}</a>}
-                      {isAdmin && v.pending && (
-                        <>
-                          <button type="button" className="link" disabled={pending} onClick={() => review(v.id, true)}>{t("Godkend")}</button>
-                          <button type="button" className="link" disabled={pending} onClick={() => review(v.id, false)}>{t("Afvis")}</button>
-                        </>
-                      )}
-                      {isAdmin && !v.pending && (
-                        <button type="button" className="link text-muted" disabled={pending} onClick={() => remove(v.id, v.name)}>{t("Fjern")}</button>
-                      )}
-                    </div>
-                  </div>
-                </li>
-              ))}
-              {!shown.length && <li className="p-4 text-sm text-muted">{t("Ingen steder matcher søgningen.")}</li>}
-            </ul>
-          </>
         )}
-      </aside>
-      <div className="panel relative h-[70dvh] min-h-[24rem] overflow-hidden">
-        <VenueMap venues={shown} selected={selected} onSelect={setSelected} picking={adding} pin={pin} onPick={setPin} />
       </div>
-    </div>
+      <p className="mt-3 text-xs text-muted">{credit}</p>
+    </>
   );
 }

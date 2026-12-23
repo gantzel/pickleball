@@ -577,6 +577,8 @@ export const venue = pgTable(
     contactName: text("contact_name"),
     contactPhone: text("contact_phone"),
     contactEmail: text("contact_email"),
+    /** Optional photo (key in file storage, 16:9 WebP). Public once the place is approved. */
+    imageKey: text("image_key"),
     lat: doublePrecision("lat").notNull(),
     lng: doublePrecision("lng").notNull(),
     status: venueStatusEnum("status").notNull().default("PENDING"),

@@ -1,5 +1,17 @@
 /* English translations. Keys are the Danish source text; {a}, {b}… are placeholders. */
 export const en: Record<string, string> = {
+  "Forslag ({a})": "Suggestions ({a})",
+  "Luk": "Close",
+  "Kontakt": "Contact",
+  "Log ind for at se kontaktpersoner.": "Log in to see contact persons.",
+  "Besøg {a}": "Visit {a}",
+  "Skift billede": "Change picture",
+  "Tilføj billede": "Add picture",
+  "Fjern fra kortet": "Remove from the map",
+  "Billede (valgfrit)": "Picture (optional)",
+  "JPG, PNG eller WebP, højst 5 MB. Brug kun billeder, I har ret til at bruge.": "JPG, PNG or WebP, at most 5 MB. Only use pictures you have the right to use.",
+  "Billedet er gemt.": "The picture has been saved.",
+  "Billedet er fjernet.": "The picture has been removed.",
   "Log ind for at tilføje": "Log in to add",
   "Kontakt:": "Contact:",
   "Kontaktperson (valgfrit)": "Contact person (optional)",

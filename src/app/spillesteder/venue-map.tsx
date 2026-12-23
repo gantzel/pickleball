@@ -1,10 +1,9 @@
 "use client";
 
-import "leaflet/dist/leaflet.css";
-import L from "leaflet";
+import "maplibre-gl/dist/maplibre-gl.css";
+import * as maplibregl from "maplibre-gl";
 import { useEffect, useRef } from "react";
 import { useT } from "@/lib/i18n-react";
-import { contactLine, placeLine } from "./place-line";
 
 export interface Venue {
   id: string;
@@ -16,30 +15,43 @@ export interface Venue {
   contactName: string | null;
   contactPhone: string | null;
   contactEmail: string | null;
+  image: string | null;
   lat: number;
   lng: number;
   pending: boolean;
   mine: boolean;
 }
 
-const DENMARK: L.LatLngBoundsExpression = [[54.55, 8.0], [57.75, 12.7]];
+/** OpenFreeMap: free vector tiles from OpenStreetMap data, no key or account needed. */
+const STYLE = "https://tiles.openfreemap.org/styles/positron";
+const DENMARK: [[number, number], [number, number]] = [[7.9, 54.5], [15.3, 57.8]];
 
-const dot = (pending: boolean, active: boolean) =>
-  L.divIcon({
-    className: "",
-    iconSize: [22, 22],
-    iconAnchor: [11, 11],
-    html: `<span style="display:block;width:${active ? 22 : 18}px;height:${active ? 22 : 18}px;margin:${active ? 0 : 2}px;border-radius:50%;background:${pending ? "#fbefdc" : "#1f5c4a"};border:3px solid ${pending ? "#8f560b" : active ? "#d7e54b" : "#ffffff"};box-shadow:0 1px 4px rgba(0,0,0,.35)"></span>`,
+function paintDot(el: HTMLElement, pending: boolean, active: boolean) {
+  const size = active ? 24 : 18;
+  Object.assign(el.style, {
+    width: `${size}px`,
+    height: `${size}px`,
+    borderRadius: "50%",
+    background: pending ? "#fbefdc" : "#1f5c4a",
+    border: `3px solid ${pending ? "#8f560b" : active ? "#d7e54b" : "#ffffff"}`,
+    boxShadow: "0 1px 4px rgba(0,0,0,.35)",
+    cursor: "pointer",
+    zIndex: active ? "2" : "1",
   });
+}
 
-const pinIcon = L.divIcon({
-  className: "",
-  iconSize: [26, 26],
-  iconAnchor: [13, 13],
-  html: `<span style="display:block;width:26px;height:26px;border-radius:50%;background:#d7e54b;border:3px solid #13221c;box-shadow:0 1px 6px rgba(0,0,0,.4)"></span>`,
-});
-
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+/** Tint the base map towards the club's colours: soft green land, quiet water. */
+function brand(map: maplibregl.Map) {
+  for (const layer of map.getStyle().layers ?? []) {
+    try {
+      if (layer.id === "background") map.setPaintProperty(layer.id, "background-color", "#f2f5f3");
+      else if (layer.id.startsWith("water") && layer.type === "fill") map.setPaintProperty(layer.id, "fill-color", "#d7e3e6");
+      else if (layer.id.startsWith("park") && layer.type === "fill") map.setPaintProperty(layer.id, "fill-color", "#e3eee9");
+    } catch {
+      /* a style without that layer */
+    }
+  }
+}
 
 export function VenueMap({
   venues,
@@ -48,6 +60,7 @@ export function VenueMap({
   picking,
   pin,
   onPick,
+  onBackground,
 }: {
   venues: Venue[];
   selected: string | null;
@@ -55,28 +68,32 @@ export function VenueMap({
   picking: boolean;
   pin: { lat: number; lng: number } | null;
   onPick: (p: { lat: number; lng: number }) => void;
+  onBackground: () => void;
 }) {
   const t = useT();
   const box = useRef<HTMLDivElement>(null);
-  const map = useRef<L.Map | null>(null);
-  const layer = useRef<L.LayerGroup | null>(null);
-  const markers = useRef(new Map<string, L.Marker>());
-  const pinMarker = useRef<L.Marker | null>(null);
-  const pickRef = useRef({ picking, onPick });
-  pickRef.current = { picking, onPick };
+  const map = useRef<maplibregl.Map | null>(null);
+  const markers = useRef(new Map<string, { m: maplibregl.Marker; el: HTMLElement; pending: boolean }>());
+  const pinMarker = useRef<maplibregl.Marker | null>(null);
+  const cb = useRef({ picking, onPick, onBackground, onSelect });
+  cb.current = { picking, onPick, onBackground, onSelect };
 
   useEffect(() => {
     if (!box.current || map.current) return;
-    const m = L.map(box.current, { zoomControl: true, scrollWheelZoom: true }).fitBounds(DENMARK);
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-      maxZoom: 19,
-      className: "venue-tiles",
-    }).addTo(m);
-    m.on("click", (e) => {
-      if (pickRef.current.picking) pickRef.current.onPick({ lat: +e.latlng.lat.toFixed(5), lng: +e.latlng.lng.toFixed(5) });
+    const m = new maplibregl.Map({
+      container: box.current,
+      style: STYLE,
+      bounds: DENMARK,
+      fitBoundsOptions: { padding: 24 },
+      attributionControl: { compact: true },
+      cooperativeGestures: false,
     });
-    layer.current = L.layerGroup().addTo(m);
+    m.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+    m.on("load", () => brand(m));
+    m.on("click", (e: maplibregl.MapMouseEvent) => {
+      if (cb.current.picking) cb.current.onPick({ lat: +e.lngLat.lat.toFixed(5), lng: +e.lngLat.lng.toFixed(5) });
+      else cb.current.onBackground();
+    });
     map.current = m;
     return () => {
       m.remove();
@@ -84,58 +101,54 @@ export function VenueMap({
     };
   }, []);
 
-  useEffect(() => {
-    const g = layer.current;
-    if (!g) return;
-    g.clearLayers();
-    markers.current.clear();
-    for (const v of venues) {
-      const lines = [
-        `<strong>${esc(v.name)}</strong>`,
-        placeLine(v) ? `<br>${esc(placeLine(v))}` : "",
-        v.description ? `<br><span style="color:#52625b">${esc(v.description)}</span>` : "",
-        contactLine(v) ? `<br>${esc(contactLine(v))}` : "",
-        v.website ? `<br><a href="${esc(v.website)}" target="_blank" rel="noopener noreferrer">${esc(t("Hjemmeside"))}</a>` : "",
-        v.pending ? `<br><em>${esc(t("Afventer godkendelse"))}</em>` : "",
-      ];
-      const mk = L.marker([v.lat, v.lng], { icon: dot(v.pending, v.id === selected), title: v.name, alt: v.name, riseOnHover: true })
-        .bindPopup(lines.join(""))
-        .on("click", () => onSelect(v.id));
-      mk.addTo(g);
-      markers.current.set(v.id, mk);
-    }
-  }, [venues, selected, onSelect, t]);
-
-  useEffect(() => {
-    if (!selected || !map.current) return;
-    const mk = markers.current.get(selected);
-    if (!mk) return;
-    map.current.flyTo(mk.getLatLng(), Math.max(map.current.getZoom(), 11), { duration: 0.6 });
-    mk.openPopup();
-  }, [selected]);
-
+  // Markers: rebuilt when the list changes.
   useEffect(() => {
     const m = map.current;
     if (!m) return;
-    m.getContainer().style.cursor = picking ? "crosshair" : "";
-    if (pin) {
-      if (!pinMarker.current) pinMarker.current = L.marker([pin.lat, pin.lng], { icon: pinIcon, draggable: true, zIndexOffset: 1000 }).addTo(m);
-      else pinMarker.current.setLatLng([pin.lat, pin.lng]);
-      pinMarker.current.off("dragend").on("dragend", (e) => {
-        const ll = (e.target as L.Marker).getLatLng();
-        pickRef.current.onPick({ lat: +ll.lat.toFixed(5), lng: +ll.lng.toFixed(5) });
+    for (const { m: mk } of markers.current.values()) mk.remove();
+    markers.current.clear();
+    for (const v of venues) {
+      const el = document.createElement("button");
+      el.type = "button";
+      el.setAttribute("aria-label", v.name);
+      el.title = v.name;
+      paintDot(el, v.pending, false);
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        cb.current.onSelect(v.id);
       });
+      const mk = new maplibregl.Marker({ element: el }).setLngLat([v.lng, v.lat]).addTo(m);
+      markers.current.set(v.id, { m: mk, el, pending: v.pending });
+    }
+  }, [venues]);
+
+  // Highlight and fly to the selected place.
+  useEffect(() => {
+    for (const [id, { el, pending }] of markers.current) paintDot(el, pending, id === selected);
+    const hit = selected ? markers.current.get(selected) : null;
+    if (hit && map.current) map.current.flyTo({ center: hit.m.getLngLat(), zoom: Math.max(map.current.getZoom(), 11), duration: 700 });
+  }, [selected, venues]);
+
+  // The pin a member places when suggesting a new place.
+  useEffect(() => {
+    const m = map.current;
+    if (!m) return;
+    m.getCanvas().style.cursor = picking ? "crosshair" : "";
+    if (pin) {
+      if (!pinMarker.current) {
+        const el = document.createElement("div");
+        Object.assign(el.style, { width: "26px", height: "26px", borderRadius: "50%", background: "#d7e54b", border: "3px solid #13221c", boxShadow: "0 1px 6px rgba(0,0,0,.4)" });
+        pinMarker.current = new maplibregl.Marker({ element: el, draggable: true }).setLngLat([pin.lng, pin.lat]).addTo(m);
+        pinMarker.current.on("dragend", () => {
+          const ll = pinMarker.current!.getLngLat();
+          cb.current.onPick({ lat: +ll.lat.toFixed(5), lng: +ll.lng.toFixed(5) });
+        });
+      } else pinMarker.current.setLngLat([pin.lng, pin.lat]);
     } else if (pinMarker.current) {
       pinMarker.current.remove();
       pinMarker.current = null;
     }
   }, [picking, pin]);
 
-  return (
-    <>
-      {/* Quiet, greyish map so the club's green markers stand out. */}
-      <style>{`.venue-tiles{filter:grayscale(.85) contrast(.92) brightness(1.06)}`}</style>
-      <div ref={box} className="h-full w-full" role="application" aria-label={t("Kort over spillesteder i Danmark")} />
-    </>
-  );
+  return <div ref={box} className="h-full w-full" role="region" aria-label={t("Kort over spillesteder i Danmark")} />;
 }
