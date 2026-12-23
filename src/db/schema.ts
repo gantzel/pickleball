@@ -584,6 +584,8 @@ export const venue = pgTable(
     previewCheckedAt: timestamp("preview_checked_at", { withTimezone: true }),
     /** "photo" (share image) or "logo" (the site's own logo/icon when there is no share image). */
     previewKind: text("preview_kind"),
+    /** Credit line for a freely licensed photo (author, licence); null for the club's own site. */
+    previewCredit: text("preview_credit"),
     lat: doublePrecision("lat").notNull(),
     lng: doublePrecision("lng").notNull(),
     status: venueStatusEnum("status").notNull().default("PENDING"),

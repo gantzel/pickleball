@@ -1,5 +1,6 @@
 /* English translations. Keys are the Danish source text; {a}, {b}… are placeholders. */
 export const en: Record<string, string> = {
+  "Foto: {a}": "Photo: {a}",
   "Henter…": "Fetching…",
   "Hent billeder fra hjemmesider ({a})": "Fetch pictures from websites ({a})",
   "Billede: {a}": "Picture: {a}",

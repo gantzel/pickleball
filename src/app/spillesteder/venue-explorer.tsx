@@ -23,7 +23,6 @@ export function VenueExplorer({
   uncheckedSites,
   title,
   intro,
-  credit,
 }: {
   venues: Venue[];
   isAdmin: boolean;
@@ -31,7 +30,6 @@ export function VenueExplorer({
   uncheckedSites: number;
   title: string;
   intro: string;
-  credit: string;
 }) {
   const t = useT();
   const [query, setQuery] = useState("");
@@ -159,9 +157,9 @@ export function VenueExplorer({
                   className="aspect-[16/9] w-full bg-paper object-cover"
                   onError={(e) => ((e.currentTarget.parentElement as HTMLElement).style.display = "none")}
                 />
-                {current.website && (
-                  <figcaption className="absolute bottom-1.5 right-2 rounded bg-black/55 px-1.5 py-0.5 text-[0.7rem] text-white">
-                    {t("Billede: {a}", { a: host(current.website) })}
+                {(current.previewCredit || current.website) && (
+                  <figcaption className="absolute bottom-1.5 right-2 max-w-[90%] truncate rounded bg-black/55 px-1.5 py-0.5 text-[0.7rem] text-white">
+                    {current.previewCredit ? t("Foto: {a}", { a: current.previewCredit }) : t("Billede: {a}", { a: host(current.website!) })}
                   </figcaption>
                 )}
               </figure>
@@ -280,7 +278,6 @@ export function VenueExplorer({
           </form>
         )}
       </div>
-      <p className="mt-3 text-xs text-muted">{credit}</p>
     </>
   );
 }

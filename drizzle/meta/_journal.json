@@ -113,6 +113,13 @@
       "when": 1798034910127,
       "tag": "0015_venue_preview_kind",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1798035273427,
+      "tag": "0016_venue_preview_credit",
+      "breakpoints": true
     }
   ]
 }

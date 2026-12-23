@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findLogo, findShareImage, shareImageFor } from "@/server/link-preview";
+import { findJsonLd, findLogo, findPageImages, findShareImage, shareImageFor } from "@/server/link-preview";
 
 describe("link preview", () => {
   const base = new URL("https://klub.dk/pickleball/");
@@ -22,5 +22,15 @@ describe("link preview", () => {
     expect(await shareImageFor("http://localhost:3000/")).toBeNull();
     expect(await shareImageFor("file:///etc/passwd")).toBeNull();
     expect(await shareImageFor("https://www.facebook.com/groups/123")).toBeNull();
+  });
+
+  it("picks a big photo and the logo from the page, skipping icons and sponsors", () => {
+    const html = `<img src="/img/logo.png" class="site-logo"><img src="/s/dgi-logo.png" alt="sponsor"><img src="/i/fb.png" width="24">
+      <img src="/uploads/hal.jpg" width="1200" height="600" class="hero"><img src="/uploads/small.jpg" width="120">`;
+    expect(findPageImages(html, base)).toEqual({ photo: "https://klub.dk/uploads/hal.jpg", logo: "https://klub.dk/img/logo.png" });
+  });
+  it("reads image and logo from JSON-LD", () => {
+    const html = `<script type="application/ld+json">{"@type":"SportsClub","logo":{"url":"/l.png"},"image":["https://klub.dk/p.jpg"]}</script>`;
+    expect(findJsonLd(html, base)).toEqual({ image: "https://klub.dk/p.jpg", logo: "https://klub.dk/l.png" });
   });
 });

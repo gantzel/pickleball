@@ -28,6 +28,7 @@ export default async function VenuesPage() {
     image: v.imageKey ? `/api/spillesteder/billede/${v.imageKey}` : null,
     preview: v.imageKey ? null : v.previewImageUrl,
     previewIsLogo: v.previewKind === "logo",
+    previewCredit: v.previewCredit,
     lat: v.lat,
     lng: v.lng,
     pending: v.status === "PENDING",
@@ -38,10 +39,9 @@ export default async function VenuesPage() {
       venues={venues}
       isAdmin={me?.role === "ADMIN"}
       loggedIn={!!me}
-      uncheckedSites={me?.role === "ADMIN" ? rows.filter((v) => v.website && !v.previewCheckedAt).length : 0}
+      uncheckedSites={me?.role === "ADMIN" ? rows.filter((v) => !v.imageKey && !v.previewCheckedAt).length : 0}
       title={t("Spil pickleball i Danmark")}
       intro={t("Klubber og haller, hvor der spilles pickleball. Mangler din klub? Tilføj den selv.")}
-      credit={t("Listen bygger på DGI's kort over pickleball i Danmark og bliver suppleret af medlemmerne.")}
     />
   );
 }

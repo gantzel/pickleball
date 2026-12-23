@@ -1,4 +1,4 @@
-import { and, asc, eq, isNotNull, isNull, or, sql } from "drizzle-orm";
+import { and, asc, eq, isNull, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { venue } from "@/db/schema";
@@ -54,10 +54,10 @@ export async function submitVenue(actor: Actor, raw: unknown, image?: Buffer) {
   const v = parsed.data;
   const status = actor.role === "ADMIN" ? "APPROVED" : "PENDING";
   const imageKey = image?.length ? await processCover(image) : null;
-  const preview = v.website ? await previewFor(v.website) : null;
+  const preview = await previewFor(v.website, { lat: v.lat, lng: v.lng });
   const [row] = await db
     .insert(venue)
-    .values({ ...v, imageKey, previewImageUrl: preview?.url ?? null, previewKind: preview?.kind ?? null, previewCheckedAt: v.website ? new Date() : null, status, createdById: actor.id })
+    .values({ ...v, imageKey, previewImageUrl: preview?.url ?? null, previewKind: preview?.kind ?? null, previewCredit: preview?.credit ?? null, previewCheckedAt: new Date(), status, createdById: actor.id })
     .returning({ id: venue.id });
   await audit(db, { actorId: actor.id, action: "venue.submit", targetType: "venue", targetId: row.id, metadata: { name: v.name, status } });
   if (status === "PENDING") {
@@ -111,21 +111,21 @@ export async function deleteVenue(actor: Actor, id: string) {
  * Looks up the share image on the websites of places not checked yet, a batch at
  * a time (the function has a time limit). Returns how many are left to check.
  */
-export async function fetchVenuePreviews(actor: Actor | null, batch = 25) {
+export async function fetchVenuePreviews(actor: Actor | null, batch = 12) {
   if (actor) requireAdmin(actor);
   const todo = await db
-    .select({ id: venue.id, website: venue.website })
+    .select({ id: venue.id, website: venue.website, lat: venue.lat, lng: venue.lng })
     .from(venue)
-    .where(and(isNotNull(venue.website), isNull(venue.previewCheckedAt)))
+    .where(and(isNull(venue.imageKey), isNull(venue.previewCheckedAt)))
     .limit(batch);
   let found = 0;
   await Promise.all(
     todo.map(async (v) => {
-      const p = await previewFor(v.website!);
+      const p = await previewFor(v.website, { lat: v.lat, lng: v.lng });
       if (p) found++;
-      await db.update(venue).set({ previewImageUrl: p?.url ?? null, previewKind: p?.kind ?? null, previewCheckedAt: new Date() }).where(eq(venue.id, v.id));
+      await db.update(venue).set({ previewImageUrl: p?.url ?? null, previewKind: p?.kind ?? null, previewCredit: p?.credit ?? null, previewCheckedAt: new Date() }).where(eq(venue.id, v.id));
     }),
   );
-  const [{ left }] = await db.select({ left: sql<number>`count(*)::int` }).from(venue).where(and(isNotNull(venue.website), isNull(venue.previewCheckedAt)));
+  const [{ left }] = await db.select({ left: sql<number>`count(*)::int` }).from(venue).where(and(isNull(venue.imageKey), isNull(venue.previewCheckedAt)));
   return { checked: todo.length, found, left };
 }

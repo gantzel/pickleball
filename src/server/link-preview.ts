@@ -59,8 +59,6 @@ async function fetchHtml(url: URL, hops = 0): Promise<{ html: string; url: URL }
     if (done) break;
     chunks.push(value);
     size += value.length;
-    // The <head> is enough.
-    if (Buffer.concat(chunks).toString("utf8").includes("</head>")) break;
   }
   await reader.cancel().catch(() => undefined);
   return { html: Buffer.concat(chunks).toString("utf8"), url };
@@ -116,28 +114,141 @@ export function findLogo(html: string, base: URL): string | null {
   return best ? abs(best.href) : null;
 }
 
-export type Preview = { url: string; kind: "photo" | "logo" } | null;
+export type Preview = { url: string; kind: "photo" | "logo"; credit?: string } | null;
 
-/** The club page's share image; else the site's front page's; else the site's logo. */
-export async function previewFor(website: string): Promise<Preview> {
-  const url = await publicUrl(website);
-  if (!url || SKIP.test(url.hostname.replace(/^www\./, ""))) return null;
+const absUrl = (href: string, base: URL) => {
+  try {
+    const u = new URL(decode(href.trim()), base);
+    if (u.protocol === "http:") u.protocol = "https:";
+    return u.protocol === "https:" ? u.toString() : null;
+  } catch {
+    return null;
+  }
+};
+
+/** Images named in JSON-LD (schema.org): { image, logo } for the organisation or page. */
+export function findJsonLd(html: string, base: URL): { image: string | null; logo: string | null } {
+  let image: string | null = null;
   let logo: string | null = null;
-  const tries = [url];
-  const home = new URL("/", url);
-  if (home.toString() !== url.toString()) tries.push(home);
-  for (const u of tries) {
+  for (const m of html.matchAll(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) {
     try {
-      const page = await fetchHtml(u);
-      if (!page) continue;
-      const img = findShareImage(page.html, page.url);
-      if (img) return { url: img, kind: "photo" };
-      logo ??= findLogo(page.html, page.url);
+      const walk = (o: unknown): void => {
+        if (!o || typeof o !== "object") return;
+        if (Array.isArray(o)) return o.forEach(walk);
+        const r = o as Record<string, unknown>;
+        const pick = (v: unknown): string | null =>
+          typeof v === "string" ? v : Array.isArray(v) ? pick(v[0]) : v && typeof v === "object" ? pick((v as Record<string, unknown>).url) : null;
+        if (!logo && r.logo) logo = absUrl(pick(r.logo) ?? "", base);
+        if (!image && r.image) image = absUrl(pick(r.image) ?? "", base);
+        Object.values(r).forEach(walk);
+      };
+      walk(JSON.parse(m[1]));
     } catch {
-      /* try the next */
+      /* broken JSON-LD */
     }
   }
-  return logo ? { url: logo, kind: "logo" } : null;
+  return { image, logo };
+}
+
+const SKIP_IMG = /(sprite|icon|avatar|pixel|spacer|blank|loader|loading|flag|badge|cookie|facebook|instagram|twitter|linkedin|youtube|payment|mobilepay|dankort|visa|\.svg(\?|$)|\.gif(\?|$)|data:)/i;
+
+/**
+ * Looks through the page's <img> tags (and hero backgrounds) for the club's
+ * logo and for a real photo: big images (width/height ≥ 400, or hero/banner/
+ * slider/cover in their class), skipping icons, tracking pixels and payment logos.
+ */
+export function findPageImages(html: string, base: URL): { photo: string | null; logo: string | null } {
+  let photo: { url: string; score: number } | null = null;
+  let logo: string | null = null;
+  for (const tag of html.match(/<img\b[^>]*>/gi) ?? []) {
+    const attr = (n: string) => new RegExp(`\\b${n}\\s*=\\s*["']([^"']*)["']`, "i").exec(tag)?.[1] ?? "";
+    const srcset = attr("srcset") || attr("data-srcset");
+    const fromSet = srcset ? srcset.split(",").map((x) => x.trim().split(/\s+/)[0]).pop() ?? "" : "";
+    const src = attr("data-src") || attr("data-lazy-src") || fromSet || attr("src");
+    if (!src || src.startsWith("data:")) continue;
+    const hay = `${src} ${attr("class")} ${attr("id")} ${attr("alt")}`.toLowerCase();
+    const url = absUrl(src, base);
+    if (!url) continue;
+    if (!logo && /logo/.test(hay) && !/(sponsor|partner|dgi|dif|kommune|footer)/.test(hay)) {
+      logo = url;
+      continue;
+    }
+    if (SKIP_IMG.test(hay) || /logo|sponsor|partner/.test(hay)) continue;
+    const w = Number(attr("width")) || 0;
+    const h = Number(attr("height")) || 0;
+    let score = 0;
+    if (w >= 400 || h >= 300) score += 2 + Math.min(w, 2000) / 1000;
+    if (/(hero|banner|slider|slide|cover|header|forside|top|gallery|galleri)/.test(hay)) score += 2;
+    if (/pickleball|bane|hal|court|spil/.test(hay)) score += 1.5;
+    if (/\.(jpe?g|webp)(\?|$)/i.test(src)) score += 0.5;
+    if (w && w < 200) score -= 3;
+    if (score > 1.5 && (!photo || score > photo.score)) photo = { url, score };
+  }
+  if (!photo) {
+    const bg = /class\s*=\s*["'][^"']*(hero|banner|cover|header)[^"']*["'][^>]*style\s*=\s*["'][^"']*background(?:-image)?\s*:[^"']*url\(\s*['"]?([^'")]+)/i.exec(html);
+    const url = bg ? absUrl(bg[2], base) : null;
+    if (url && !SKIP_IMG.test(url)) photo = { url, score: 2 };
+  }
+  return { photo: photo?.url ?? null, logo };
+}
+
+/**
+ * Freely licensed photos (Wikimedia Commons) taken within ~400 m whose name says
+ * hall/sports centre/school — a picture of the building when the club has none.
+ */
+export async function commonsPhotoNear(lat: number, lng: number): Promise<Preview> {
+  try {
+    const api = "https://commons.wikimedia.org/w/api.php";
+    const q = new URLSearchParams({ action: "query", format: "json", list: "geosearch", gscoord: `${lat}|${lng}`, gsradius: "400", gsnamespace: "6", gslimit: "25", origin: "*" });
+    const res = await fetch(`${api}?${q}`, { signal: AbortSignal.timeout(TIMEOUT_MS), headers: { "user-agent": "CopenhagenPickleballCollective/1.0 (places map)" } });
+    if (!res.ok) return null;
+    const hits = ((await res.json()) as { query?: { geosearch?: { title: string; dist: number }[] } }).query?.geosearch ?? [];
+    const good = hits.filter((h) => /(hal|hallen|idræt|idraet|sport|center|centret|skole|tennis|arena|fritid|kultur)/i.test(h.title) && /\.(jpe?g)$/i.test(h.title));
+    if (!good.length) return null;
+    const info = new URLSearchParams({ action: "query", format: "json", prop: "imageinfo", iiprop: "url|extmetadata", iiurlwidth: "1200", titles: good[0].title, origin: "*" });
+    const r2 = await fetch(`${api}?${info}`, { signal: AbortSignal.timeout(TIMEOUT_MS), headers: { "user-agent": "CopenhagenPickleballCollective/1.0 (places map)" } });
+    const pages = ((await r2.json()) as { query?: { pages?: Record<string, { imageinfo?: { thumburl?: string; extmetadata?: Record<string, { value?: string }> }[] }> } }).query?.pages ?? {};
+    const ii = Object.values(pages)[0]?.imageinfo?.[0];
+    if (!ii?.thumburl) return null;
+    const strip = (v?: string) => (v ?? "").replace(/<[^>]+>/g, "").trim();
+    const author = strip(ii.extmetadata?.Artist?.value).slice(0, 60);
+    const license = strip(ii.extmetadata?.LicenseShortName?.value);
+    return { url: ii.thumburl, kind: "photo", credit: ["Wikimedia Commons", author, license].filter(Boolean).join(" · ") };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Best picture for a place: the club's share image, a photo from their site,
+ * their logo, or a freely licensed photo of the building nearby.
+ */
+export async function previewFor(website: string | null, where?: { lat: number; lng: number }): Promise<Preview> {
+  const url = website ? await publicUrl(website) : null;
+  let logo: string | null = null;
+  if (url && !SKIP.test(url.hostname.replace(/^www\./, ""))) {
+    const tries = [url];
+    const home = new URL("/", url);
+    if (home.toString() !== url.toString()) tries.push(home);
+    let photo: string | null = null;
+    for (const u of tries) {
+      try {
+        const page = await fetchHtml(u);
+        if (!page) continue;
+        const share = findShareImage(page.html, page.url);
+        if (share) return { url: share, kind: "photo" };
+        const ld = findJsonLd(page.html, page.url);
+        const imgs = findPageImages(page.html, page.url);
+        photo ??= ld.image ?? imgs.photo;
+        logo ??= ld.logo ?? findLogo(page.html, page.url) ?? imgs.logo;
+      } catch {
+        /* try the next */
+      }
+    }
+    if (photo) return { url: photo, kind: "photo" };
+  }
+  if (logo) return { url: logo, kind: "logo" };
+  return where ? commonsPhotoNear(where.lat, where.lng) : null;
 }
 
 export async function shareImageFor(website: string): Promise<string | null> {
