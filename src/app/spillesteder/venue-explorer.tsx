@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useActionState, useEffect, useMemo, useState, useTransition } from "react";
 import { deleteVenueAction, reviewVenueAction, submitVenueAction } from "@/app/actions/venues";
 import { FormMessage } from "@/components/form-message";
@@ -15,7 +16,7 @@ const VenueMap = dynamic(() => import("./venue-map").then((m) => m.VenueMap), {
 
 const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, "");
 
-export function VenueExplorer({ venues, isAdmin }: { venues: Venue[]; isAdmin: boolean }) {
+export function VenueExplorer({ venues, isAdmin, loggedIn }: { venues: Venue[]; isAdmin: boolean; loggedIn: boolean }) {
   const t = useT();
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
@@ -88,9 +89,13 @@ export function VenueExplorer({ venues, isAdmin }: { venues: Venue[]; isAdmin: b
               <input id="v-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("Søg efter klub eller by")} className="field" />
               <div className="flex items-center justify-between gap-2 text-sm">
                 <span className="text-muted">{t("{a} steder", { a: shown.length })}</span>
-                <button type="button" className="btn btn-secondary" onClick={() => setAdding(true)}>
-                  {t("Tilføj et spillested")}
-                </button>
+                {loggedIn ? (
+                  <button type="button" className="btn btn-secondary" onClick={() => setAdding(true)}>
+                    {t("Tilføj et spillested")}
+                  </button>
+                ) : (
+                  <Link href="/login?next=/spillesteder" className="btn btn-secondary">{t("Log ind for at tilføje")}</Link>
+                )}
               </div>
               {state?.ok && <FormMessage state={state} />}
             </div>

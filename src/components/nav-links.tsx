@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 export interface NavItem {
   href: string;
   label: string;
-  icon: "home" | "calendar" | "chart" | "user" | "shield";
+  icon: "home" | "calendar" | "chart" | "pin" | "user" | "shield";
 }
 
 const ICONS: Record<NavItem["icon"], React.ReactNode> = {
@@ -18,6 +18,12 @@ const ICONS: Record<NavItem["icon"], React.ReactNode> = {
     </>
   ),
   chart: <path d="M4 18h14M5 15l4-4 3 3 5-6" />,
+  pin: (
+    <>
+      <path d="M11 20s-6-5.4-6-10a6 6 0 1 1 12 0c0 4.6-6 10-6 10z" />
+      <circle cx="11" cy="10" r="2.2" />
+    </>
+  ),
   user: (
     <>
       <circle cx="11" cy="8" r="3.5" />

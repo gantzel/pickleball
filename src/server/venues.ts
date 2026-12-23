@@ -11,7 +11,12 @@ import { notifyAdmins } from "./notify";
 export type VenueRow = typeof venue.$inferSelect;
 
 /** Approved places for everyone; admins also see suggestions waiting for review, members their own. */
-export async function listVenues(actor: Actor) {
+export async function listVenues(actor: Actor | null) {
+  if (!actor) {
+    // Visitors who aren't logged in: approved places only, without contact persons.
+    const rows = await db.select().from(venue).where(eq(venue.status, "APPROVED")).orderBy(asc(venue.name));
+    return rows.map((r) => ({ ...r, contactName: null, contactPhone: null, contactEmail: null }));
+  }
   const visible =
     actor.role === "ADMIN"
       ? or(eq(venue.status, "APPROVED"), eq(venue.status, "PENDING"))

@@ -23,6 +23,7 @@ export async function AppShell({ user, children }: { user: CurrentUser; children
     { href: "/", label: at("Hjem"), icon: "home" },
     { href: "/traeninger", label: at("Træninger"), icon: "calendar" },
     { href: "/udvikling", label: at("Udvikling"), icon: "chart" },
+    { href: "/spillesteder", label: at("Spillesteder"), icon: "pin" },
     { href: "/profil", label: at("Profil"), icon: "user" },
   ];
   if (user.role === "ADMIN") items.push({ href: "/admin", label: at("Admin"), icon: "shield" });

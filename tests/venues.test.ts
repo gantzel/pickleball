@@ -37,4 +37,15 @@ describe("venues", () => {
     const [after] = await db.select().from(venue).where(eq(venue.id, row.id));
     expect(after.status).toBe("APPROVED");
   });
+
+  it("visitors see approved places without contact persons", async () => {
+    await db.insert(venue).values([
+      { name: "Åben hal", lat: 55.5, lng: 10.5, status: "APPROVED", contactName: "Kim", contactPhone: "12345678" },
+      { name: "Forslag", lat: 55.6, lng: 10.6, status: "PENDING" },
+    ]);
+    const rows = await listVenues(null);
+    expect(rows.map((r) => r.name)).toEqual(["Åben hal"]);
+    expect(rows[0].contactName).toBeNull();
+    expect(rows[0].contactPhone).toBeNull();
+  });
 });

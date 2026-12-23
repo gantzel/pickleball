@@ -1,5 +1,6 @@
 /* English translations. Keys are the Danish source text; {a}, {b}… are placeholders. */
 export const en: Record<string, string> = {
+  "Log ind for at tilføje": "Log in to add",
   "Kontakt:": "Contact:",
   "Kontaktperson (valgfrit)": "Contact person (optional)",
   "Telefon": "Phone",
