@@ -27,6 +27,7 @@ export default async function VenuesPage() {
     contactEmail: v.contactEmail,
     image: v.imageKey ? `/api/spillesteder/billede/${v.imageKey}` : null,
     preview: v.imageKey ? null : v.previewImageUrl,
+    previewIsLogo: v.previewKind === "logo",
     lat: v.lat,
     lng: v.lng,
     pending: v.status === "PENDING",

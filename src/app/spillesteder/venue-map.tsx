@@ -18,6 +18,7 @@ export interface Venue {
   image: string | null;
   /** Share image from the club's own website, shown from there. */
   preview: string | null;
+  previewIsLogo: boolean;
   lat: number;
   lng: number;
   pending: boolean;

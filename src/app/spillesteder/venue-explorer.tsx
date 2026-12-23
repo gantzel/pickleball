@@ -143,6 +143,11 @@ export function VenueExplorer({
             {current.image ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={current.image} alt="" className="aspect-[16/9] w-full object-cover" />
+            ) : current.preview && current.previewIsLogo ? (
+              <div className="flex h-28 items-center justify-center border-b border-line bg-white p-4">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={current.preview} alt="" loading="lazy" referrerPolicy="no-referrer" className="max-h-full max-w-[60%] object-contain" onError={(e) => ((e.currentTarget.parentElement as HTMLElement).style.display = "none")} />
+              </div>
             ) : current.preview ? (
               <figure className="relative">
                 {/* eslint-disable-next-line @next/next/no-img-element */}

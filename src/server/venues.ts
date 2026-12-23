@@ -7,7 +7,7 @@ import { requireAdmin, type Actor } from "./actor";
 import { audit } from "./audit";
 import { Effects } from "./effects";
 import { notifyAdmins } from "./notify";
-import { shareImageFor } from "./link-preview";
+import { previewFor } from "./link-preview";
 import { deleteAvatarFile, processCover } from "./uploads";
 
 export type VenueRow = typeof venue.$inferSelect;
@@ -54,10 +54,10 @@ export async function submitVenue(actor: Actor, raw: unknown, image?: Buffer) {
   const v = parsed.data;
   const status = actor.role === "ADMIN" ? "APPROVED" : "PENDING";
   const imageKey = image?.length ? await processCover(image) : null;
-  const previewImageUrl = v.website ? await shareImageFor(v.website) : null;
+  const preview = v.website ? await previewFor(v.website) : null;
   const [row] = await db
     .insert(venue)
-    .values({ ...v, imageKey, previewImageUrl, previewCheckedAt: v.website ? new Date() : null, status, createdById: actor.id })
+    .values({ ...v, imageKey, previewImageUrl: preview?.url ?? null, previewKind: preview?.kind ?? null, previewCheckedAt: v.website ? new Date() : null, status, createdById: actor.id })
     .returning({ id: venue.id });
   await audit(db, { actorId: actor.id, action: "venue.submit", targetType: "venue", targetId: row.id, metadata: { name: v.name, status } });
   if (status === "PENDING") {
@@ -121,9 +121,9 @@ export async function fetchVenuePreviews(actor: Actor | null, batch = 25) {
   let found = 0;
   await Promise.all(
     todo.map(async (v) => {
-      const img = await shareImageFor(v.website!);
-      if (img) found++;
-      await db.update(venue).set({ previewImageUrl: img, previewCheckedAt: new Date() }).where(eq(venue.id, v.id));
+      const p = await previewFor(v.website!);
+      if (p) found++;
+      await db.update(venue).set({ previewImageUrl: p?.url ?? null, previewKind: p?.kind ?? null, previewCheckedAt: new Date() }).where(eq(venue.id, v.id));
     }),
   );
   const [{ left }] = await db.select({ left: sql<number>`count(*)::int` }).from(venue).where(and(isNotNull(venue.website), isNull(venue.previewCheckedAt)));
