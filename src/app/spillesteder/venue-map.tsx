@@ -1,7 +1,7 @@
 "use client";
 
 import "maplibre-gl/dist/maplibre-gl.css";
-import * as maplibregl from "maplibre-gl";
+import maplibregl from "maplibre-gl";
 import { useEffect, useRef } from "react";
 import { useT } from "@/lib/i18n-react";
 
