@@ -5,7 +5,7 @@ import { useActionState, useEffect, useMemo, useState, useTransition } from "rea
 import { deleteVenueAction, reviewVenueAction, submitVenueAction } from "@/app/actions/venues";
 import { FormMessage } from "@/components/form-message";
 import { useT } from "@/lib/i18n-react";
-import { placeLine } from "./place-line";
+import { contactLine, placeLine } from "./place-line";
 import type { Venue } from "./venue-map";
 
 const VenueMap = dynamic(() => import("./venue-map").then((m) => m.VenueMap), {
@@ -66,6 +66,13 @@ export function VenueExplorer({ venues, isAdmin }: { venues: Venue[]; isAdmin: b
             <input id="v-address" name="address" maxLength={160} className="field" />
             <label className="label" htmlFor="v-web">{t("Hjemmeside eller Facebook-side")}</label>
             <input id="v-web" name="website" type="url" inputMode="url" placeholder="https://" maxLength={300} className="field" />
+            <fieldset className="space-y-2">
+              <legend className="label">{t("Kontaktperson (valgfrit)")}</legend>
+              <input name="contactName" aria-label={t("Navn")} placeholder={t("Navn")} maxLength={80} className="field" />
+              <input name="contactPhone" type="tel" aria-label={t("Telefon")} placeholder={t("Telefon")} maxLength={30} className="field" />
+              <input name="contactEmail" type="email" aria-label={t("E-mail")} placeholder={t("E-mail")} maxLength={120} className="field" />
+              <p className="hint">{t("Vises for medlemmer, der er logget ind. Spørg personen først.")}</p>
+            </fieldset>
             <label className="label" htmlFor="v-desc">{t("Om stedet (valgfrit)")}</label>
             <textarea id="v-desc" name="description" rows={3} maxLength={600} className="field" placeholder={t("Fx spilletider, antal baner, om nye er velkomne")} />
             <button className="btn btn-primary mt-1" disabled={!pin || saving}>
@@ -95,6 +102,7 @@ export function VenueExplorer({ venues, isAdmin }: { venues: Venue[]; isAdmin: b
                       <span className="font-semibold">{v.name}</span>
                       {v.pending && <span className="ml-2 rounded-full bg-wait-soft px-2 py-0.5 text-xs font-semibold text-wait">{t("Afventer godkendelse")}</span>}
                       {placeLine(v) && <span className="block text-sm text-muted">{placeLine(v)}</span>}
+                      {contactLine(v) && <span className="block text-sm text-muted">{t("Kontakt:")} {contactLine(v)}</span>}
                     </button>
                     <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm">
                       {v.website && <a href={v.website} target="_blank" rel="noopener noreferrer" className="link">{host(v.website)}</a>}

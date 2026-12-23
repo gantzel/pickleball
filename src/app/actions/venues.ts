@@ -5,7 +5,7 @@ import { toActionResult, type ActionResult } from "@/lib/errors";
 import { requireAdminUser, requireUser, toActor } from "@/server/current-user";
 import { deleteVenue, reviewVenue, submitVenue } from "@/server/venues";
 
-const FIELDS = ["name", "city", "address", "website", "description", "lat", "lng"] as const;
+const FIELDS = ["name", "city", "address", "website", "description", "contactName", "contactPhone", "contactEmail", "lat", "lng"] as const;
 
 export async function submitVenueAction(_prev: ActionResult<{ status: string }> | null, form: FormData): Promise<ActionResult<{ status: string }>> {
   const actor = toActor(await requireUser());

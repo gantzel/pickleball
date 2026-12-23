@@ -33,6 +33,9 @@ const venueInput = z.object({
   address: optional(160),
   website: optional(300).refine((v) => !v || /^https?:\/\/\S+\.\S+/.test(v), "Hjemmeside skal starte med https://"),
   description: optional(600),
+  contactName: optional(80),
+  contactPhone: optional(30).refine((v) => !v || /^[+\d][\d\s-]{5,}$/.test(v), "Telefonnummeret ser forkert ud"),
+  contactEmail: optional(120).refine((v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), "Skriv en gyldig e-mailadresse."),
   lat: z.coerce.number().min(54.4, "Vælg et sted i Danmark på kortet").max(57.9, "Vælg et sted i Danmark på kortet"),
   lng: z.coerce.number().min(7.9, "Vælg et sted i Danmark på kortet").max(15.3, "Vælg et sted i Danmark på kortet"),
 });

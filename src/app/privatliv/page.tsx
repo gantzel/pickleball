@@ -47,6 +47,7 @@ export default function PrivacyPage() {
           <li><strong>{t("Børn:")}</strong> {t("Hvis du tilføjer dine børn, gemmer vi barnets navn og fødselsår samt barnets bookinger og pladser på holdenes deltagerlister. Barnet har ikke selv et login. Det er dig som forælder, der opretter, booker og kan slette.")}</li>
           <li><strong>{t("Notifikationer")}</strong>{t(", vi har sendt dig i appen eller på e-mail.")}</li>
           <li><strong>{t("Tekniske oplysninger:")}</strong> {t("login-sessioner (IP-adresse og browser), en log over hentninger fra DUPR og en log over administratorers handlinger.")}</li>
+          <li><strong>{t("Spillesteder:")}</strong> {t("navn, telefon og e-mail på kontaktpersoner for klubber på kortet over spillesteder, som klubberne selv har offentliggjort eller har sagt ja til. Oplysningerne vises kun for medlemmer, der er logget ind, og fjernes, hvis personen beder om det.")}</li>
         </ul>
 
         <H2>{t("Formål og retsgrundlag")}</H2>

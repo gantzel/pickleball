@@ -1,5 +1,12 @@
 /* English translations. Keys are the Danish source text; {a}, {b}… are placeholders. */
 export const en: Record<string, string> = {
+  "Kontakt:": "Contact:",
+  "Kontaktperson (valgfrit)": "Contact person (optional)",
+  "Telefon": "Phone",
+  "Telefonnummeret ser forkert ud": "The phone number looks wrong",
+  "Vises for medlemmer, der er logget ind. Spørg personen først.": "Shown to logged-in members. Ask the person first.",
+  "Spillesteder:": "Places to play:",
+  "navn, telefon og e-mail på kontaktpersoner for klubber på kortet over spillesteder, som klubberne selv har offentliggjort eller har sagt ja til. Oplysningerne vises kun for medlemmer, der er logget ind, og fjernes, hvis personen beder om det.": "name, phone and email of contact persons for clubs on the map of places to play, which the clubs have published themselves or agreed to. The information is only shown to logged-in members and is removed if the person asks.",
   "Spillesteder": "Places to play",
   "Spil pickleball i Danmark": "Play pickleball in Denmark",
   "Klubber og haller, hvor der spilles pickleball. Mangler din klub? Tilføj den selv.": "Clubs and halls where pickleball is played. Is your club missing? Add it yourself.",

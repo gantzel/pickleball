@@ -4,7 +4,7 @@ import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { useEffect, useRef } from "react";
 import { useT } from "@/lib/i18n-react";
-import { placeLine } from "./place-line";
+import { contactLine, placeLine } from "./place-line";
 
 export interface Venue {
   id: string;
@@ -13,6 +13,9 @@ export interface Venue {
   address: string | null;
   website: string | null;
   description: string | null;
+  contactName: string | null;
+  contactPhone: string | null;
+  contactEmail: string | null;
   lat: number;
   lng: number;
   pending: boolean;
@@ -91,6 +94,7 @@ export function VenueMap({
         `<strong>${esc(v.name)}</strong>`,
         placeLine(v) ? `<br>${esc(placeLine(v))}` : "",
         v.description ? `<br><span style="color:#52625b">${esc(v.description)}</span>` : "",
+        contactLine(v) ? `<br>${esc(contactLine(v))}` : "",
         v.website ? `<br><a href="${esc(v.website)}" target="_blank" rel="noopener noreferrer">${esc(t("Hjemmeside"))}</a>` : "",
         v.pending ? `<br><em>${esc(t("Afventer godkendelse"))}</em>` : "",
       ];

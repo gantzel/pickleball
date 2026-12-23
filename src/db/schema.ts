@@ -573,6 +573,10 @@ export const venue = pgTable(
     address: text("address"),
     website: text("website"),
     description: text("description"),
+    /** Contact person for the place, as the club publishes it. Only shown to logged-in members. */
+    contactName: text("contact_name"),
+    contactPhone: text("contact_phone"),
+    contactEmail: text("contact_email"),
     lat: doublePrecision("lat").notNull(),
     lng: doublePrecision("lng").notNull(),
     status: venueStatusEnum("status").notNull().default("PENDING"),
