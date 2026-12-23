@@ -1,0 +1,75 @@
+import { and, asc, eq, or } from "drizzle-orm";
+import { z } from "zod";
+import { db } from "@/db";
+import { venue } from "@/db/schema";
+import { DomainError } from "@/lib/errors";
+import { requireAdmin, type Actor } from "./actor";
+import { audit } from "./audit";
+import { Effects } from "./effects";
+import { notifyAdmins } from "./notify";
+
+export type VenueRow = typeof venue.$inferSelect;
+
+/** Approved places for everyone; admins also see suggestions waiting for review, members their own. */
+export async function listVenues(actor: Actor) {
+  const visible =
+    actor.role === "ADMIN"
+      ? or(eq(venue.status, "APPROVED"), eq(venue.status, "PENDING"))
+      : or(eq(venue.status, "APPROVED"), and(eq(venue.status, "PENDING"), eq(venue.createdById, actor.id)));
+  return db.select().from(venue).where(visible).orderBy(asc(venue.name));
+}
+
+const optional = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .optional()
+    .transform((v) => v || null);
+
+const venueInput = z.object({
+  name: z.string().trim().min(2, "Navn skal være mindst 2 tegn").max(100, "Navnet er for langt"),
+  city: optional(80),
+  address: optional(160),
+  website: optional(300).refine((v) => !v || /^https?:\/\/\S+\.\S+/.test(v), "Hjemmeside skal starte med https://"),
+  description: optional(600),
+  lat: z.coerce.number().min(54.4, "Vælg et sted i Danmark på kortet").max(57.9, "Vælg et sted i Danmark på kortet"),
+  lng: z.coerce.number().min(7.9, "Vælg et sted i Danmark på kortet").max(15.3, "Vælg et sted i Danmark på kortet"),
+});
+
+/** A member suggests a place (waits for an admin); an admin adds it directly. */
+export async function submitVenue(actor: Actor, raw: unknown) {
+  const parsed = venueInput.safeParse(raw);
+  if (!parsed.success) throw new DomainError("VALIDATION", parsed.error.issues[0]?.message ?? "Ugyldige oplysninger");
+  const v = parsed.data;
+  const status = actor.role === "ADMIN" ? "APPROVED" : "PENDING";
+  const [row] = await db.insert(venue).values({ ...v, status, createdById: actor.id }).returning({ id: venue.id });
+  await audit(db, { actorId: actor.id, action: "venue.submit", targetType: "venue", targetId: row.id, metadata: { name: v.name, status } });
+  if (status === "PENDING") {
+    const effects = new Effects();
+    await db.transaction((tx) =>
+      notifyAdmins(tx, effects, {
+        type: "ADMIN_VENUE_PENDING",
+        title: "Nyt spillested foreslået",
+        body: `${v.name} er foreslået til kortet over spillesteder. Godkend eller afvis det på kortet.`,
+        link: "/spillesteder",
+      }),
+    );
+    await effects.flush();
+  }
+  return { id: row.id, status };
+}
+
+export async function reviewVenue(actor: Actor, id: string, approve: boolean) {
+  requireAdmin(actor);
+  const [row] = await db.update(venue).set({ status: approve ? "APPROVED" : "REJECTED", updatedAt: new Date() }).where(eq(venue.id, id)).returning({ id: venue.id, name: venue.name });
+  if (!row) throw new DomainError("NOT_FOUND", "Spillestedet findes ikke.");
+  await audit(db, { actorId: actor.id, action: approve ? "venue.approve" : "venue.reject", targetType: "venue", targetId: id, metadata: { name: row.name } });
+}
+
+export async function deleteVenue(actor: Actor, id: string) {
+  requireAdmin(actor);
+  const [row] = await db.delete(venue).where(eq(venue.id, id)).returning({ name: venue.name });
+  if (!row) throw new DomainError("NOT_FOUND", "Spillestedet findes ikke.");
+  await audit(db, { actorId: actor.id, action: "venue.delete", targetType: "venue", targetId: id, metadata: { name: row.name } });
+}

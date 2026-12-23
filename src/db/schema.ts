@@ -16,6 +16,7 @@ import {
   jsonb,
   numeric,
   pgEnum,
+  doublePrecision,
   pgTable,
   text,
   timestamp,
@@ -557,6 +558,31 @@ export const bookingRelations = relations(booking, ({ one }) => ({
 export const ratingSnapshotRelations = relations(ratingSnapshot, ({ one }) => ({
   user: one(user, { fields: [ratingSnapshot.userId], references: [user.id] }),
 }));
+
+// ─── Places to play in Denmark ──────────────────────────────────────────────
+
+export const venueStatusEnum = pgEnum("venue_status", ["PENDING", "APPROVED", "REJECTED"]);
+
+/** Clubs and halls where pickleball is played in Denmark (map page). Members can suggest new ones. */
+export const venue = pgTable(
+  "venue",
+  {
+    id: id(),
+    name: text("name").notNull(),
+    city: text("city"),
+    address: text("address"),
+    website: text("website"),
+    description: text("description"),
+    lat: doublePrecision("lat").notNull(),
+    lng: doublePrecision("lng").notNull(),
+    status: venueStatusEnum("status").notNull().default("PENDING"),
+    /** Who suggested it; null for the imported list. */
+    createdById: text("created_by_id").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("venue_status_idx").on(t.status)],
+);
 
 export const trainingLevelRelations = relations(trainingLevel, ({ many }) => ({
   sessions: many(trainingSession),

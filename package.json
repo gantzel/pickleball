@@ -26,6 +26,7 @@
     "better-auth": "^1.7.12",
     "date-fns-tz": "^3.2.0",
     "drizzle-orm": "^0.45.4",
+    "leaflet": "^1.9.4",
     "next": "15.5.28",
     "next-intl": "^4.17.4",
     "nodemailer": "^10.2.1",
@@ -39,6 +40,7 @@
   "devDependencies": {
     "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4",
+    "@types/leaflet": "^1.9.23",
     "@types/node": "^22.20.5",
     "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
