@@ -1,5 +1,7 @@
 /* English translations. Keys are the Danish source text; {a}, {b}… are placeholders. */
 export const en: Record<string, string> = {
+  "{a} spillere i Danmark": "{a} players in Denmark",
+  "Se tallene": "See the numbers",
   "Pickleball i tal": "Pickleball in numbers",
   "Danmark har fået pickleball-feber": "Denmark has caught pickleball fever",
   "medlemmer i danske klubber i 2025": "members of Danish clubs in 2025",

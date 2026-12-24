@@ -1,27 +1,14 @@
 import type { Metadata } from "next";
 import { getT } from "@/lib/i18n-react";
 import { formatNumber } from "@/lib/format";
+import { GROUPS, TOTAL_A, TOTAL_B, pct } from "@/lib/pickleball-stats";
 
-/** Members of Danish pickleball clubs by age group (association membership figures, 2024 and 2025). */
-const GROUPS = [
-  { age: "0–12", a: 29, b: 52 },
-  { age: "13–18", a: 109, b: 73 },
-  { age: "19–24", a: 84, b: 68 },
-  { age: "25–39", a: 177, b: 391 },
-  { age: "40–59", a: 507, b: 890 },
-  { age: "60–69", a: 271, b: 458 },
-  { age: "70+", a: 216, b: 345 },
-];
-const TOTAL_A = 1393;
-const TOTAL_B = 2277;
 const SHADES = ["#d7e54b", "#b9cf5a", "#8fb66a", "#5f9a6f", "#3c7d64", "#1f5c4a", "#15433a"];
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
   return { title: t("Pickleball i tal"), robots: { index: false } };
 }
-
-const pct = (from: number, to: number) => Math.round(((to - from) / from) * 100);
 
 export default async function StatsPage() {
   const t = await getT();

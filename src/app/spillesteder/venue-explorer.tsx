@@ -5,7 +5,9 @@ import Link from "next/link";
 import { useActionState, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { deleteVenueAction, fetchVenuePreviewsAction, reviewVenueAction, setVenueImageAction, submitVenueAction } from "@/app/actions/venues";
 import { FormMessage } from "@/components/form-message";
+import { formatNumber } from "@/lib/format";
 import { useT } from "@/lib/i18n-react";
+import { TOTAL_A, TOTAL_B, pct } from "@/lib/pickleball-stats";
 import { placeLine } from "./place-line";
 import type { Venue } from "./venue-map";
 
@@ -79,6 +81,16 @@ export function VenueExplorer({
         <div className="max-w-xl">
           <h1 className="font-[family-name:var(--font-display)] text-[2.1rem] font-bold leading-tight sm:text-[2.5rem]">{title}</h1>
           <p className="mt-1 text-muted">{intro}</p>
+          <Link
+            href="/pickleball-i-tal"
+            className="group mt-3 inline-flex items-center gap-2.5 rounded-full bg-court-deep py-1.5 pl-1.5 pr-4 text-sm text-[#f3f1e6] transition hover:bg-court"
+          >
+            <span className="rounded-full bg-ball px-2.5 py-0.5 font-semibold text-court-deep">+{pct(TOTAL_A, TOTAL_B)}%</span>
+            <span>{t("{a} spillere i Danmark", { a: formatNumber(TOTAL_B) })}</span>
+            <span className="font-semibold text-ball">
+              {t("Se tallene")} <span aria-hidden className="inline-block transition group-hover:translate-x-0.5">→</span>
+            </span>
+          </Link>
         </div>
         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <div ref={searchBox} className="relative flex-1 sm:w-72 sm:flex-none">
