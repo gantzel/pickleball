@@ -1,5 +1,17 @@
 /* English translations. Keys are the Danish source text; {a}, {b}… are placeholders. */
 export const en: Record<string, string> = {
+  "Pickleball i tal": "Pickleball in numbers",
+  "Danmark har fået pickleball-feber": "Denmark has caught pickleball fever",
+  "medlemmer i danske klubber i 2025": "members of Danish clubs in 2025",
+  "på ét år, fra {a} i 2024": "in one year, up from {a} in 2024",
+  "nye medlemmer på et år": "new members in one year",
+  "af spillerne er over 40 år": "of players are over 40",
+  "vækst blandt de {a}-årige, den hurtigst voksende gruppe": "growth among {a}-year-olds, the fastest-growing group",
+  "Hvem spiller?": "Who plays?",
+  "Medlemmer fordelt på alder, 2024 og 2025": "Members by age, 2024 and 2025",
+  "Sådan fordeler de {a} spillere sig": "How the {a} players break down",
+  "De {a}-årige er den største gruppe med {b} spillere.": "{a}-year-olds are the largest group with {b} players.",
+  "Kilde: Historiske medlemstal for pickleball i danske foreninger, hele landet. Aldersgruppen 0–12 år er lagt sammen, fordi tallene er meget små.": "Source: historical membership figures for pickleball in Danish clubs, all of Denmark. Ages 0–12 are combined because the numbers are very small.",
   "Foto: {a}": "Photo: {a}",
   "Henter…": "Fetching…",
   "Hent billeder fra hjemmesider ({a})": "Fetch pictures from websites ({a})",

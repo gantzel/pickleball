@@ -17,7 +17,7 @@ export default async function VenuesLayout({ children }: { children: React.React
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <Link href="/" className="rounded-md"><Logo /></Link>
           <nav className="flex items-center gap-4 text-sm font-medium">
-            <Link href="/login?next=/spillesteder" className="link">{t("Log ind")}</Link>
+            <Link href="/login?next=/spillesteder" className="link whitespace-nowrap">{t("Log ind")}</Link>
             <Link href="/opret" className="btn btn-primary">{t("Opret konto")}</Link>
           </nav>
         </div>
