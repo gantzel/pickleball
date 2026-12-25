@@ -141,6 +141,13 @@
       "when": 1798233225400,
       "tag": "0019_signup_open",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1798234909985,
+      "tag": "0020_lundehus_link",
+      "breakpoints": true
     }
   ]
 }
