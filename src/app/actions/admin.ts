@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { toActionResult, type ActionResult } from "@/lib/errors";
-import { removeLevelImage, setLevelImage, setMembership, addToRoster, applyStandardStructure, createTestSessions, deleteTestSessions, deleteLevel, removeFromRoster, rosterCandidates, saveLevel, setMemberRole, updateSettings } from "@/server/admin";
+import { removeLevelImage, setLevelImage, setMembership, addToRoster, applyStandardStructure, createTestSessions, deleteTestSessions, deleteLevel, removeFromRoster, rosterCandidates, saveLevel, setMemberRole, setSignupOpen, updateSettings } from "@/server/admin";
 import { adminCancelBooking, adminSetAttendance } from "@/server/bookings";
 import { requireAdminUser, toActor } from "@/server/current-user";
 import { adminRetrySync } from "@/server/dupr/sync";
@@ -179,4 +179,12 @@ export async function setUpDuprWebhooksAction(): Promise<ActionResult> {
     return { ok: true, message: `Webhook registreret (${d.url}). ${d.subscribed} medlem(mer) abonneret.` };
   }
   return res as ActionResult;
+}
+
+export async function setSignupOpenAction(open: boolean): Promise<ActionResult<void>> {
+  const actor = toActor(await requireAdminUser());
+  const res = await toActionResult(() => setSignupOpen(actor, open), open ? "Der er åbnet for nye konti." : "Der er lukket for nye konti.");
+  revalidatePath("/admin/indstillinger");
+  revalidatePath("/opret");
+  return res;
 }

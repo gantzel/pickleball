@@ -312,6 +312,13 @@ export async function updateSettings(actor: Actor, raw: unknown) {
   await audit(db, { actorId: actor.id, action: "settings.update", targetType: "settings", targetId: "1", metadata: { before, after: p.data } });
 }
 
+export async function setSignupOpen(actor: Actor, open: boolean) {
+  requireAdmin(actor);
+  await getSettings();
+  await db.update(appSettings).set({ signupOpen: open }).where(eq(appSettings.id, 1));
+  await audit(db, { actorId: actor.id, action: open ? "signup.open" : "signup.close", targetType: "settings", targetId: "1" });
+}
+
 // ─── Members ─────────────────────────────────────────────────────────────────
 
 export type MemberFilter = "alle" | "afventer" | "aktive" | "udloebet" | "afsluttet";

@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import sharp from "sharp";
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/db";
-import { booking, duprLink, ratingSnapshot, user } from "@/db/schema";
+import { appSettings, booking, duprLink, ratingSnapshot, user } from "@/db/schema";
 import { auth } from "@/lib/auth";
 import { bookSession, joinWaitlist } from "@/server/bookings";
 import { deleteAccount, updateAvatar, updateProfile } from "@/server/members";
@@ -10,7 +10,10 @@ import { testOutbox } from "@/server/mailer";
 import { readAvatar } from "@/server/uploads";
 import { linkWithRating, makeSession, makeUser, resetDb } from "./helpers";
 
-beforeEach(resetDb);
+beforeEach(async () => {
+  await resetDb();
+  await db.update(appSettings).set({ signupOpen: true });
+});
 
 const authReq = (path: string, body: unknown, cookie?: string) =>
   auth.handler(
@@ -136,5 +139,13 @@ describe("account deletion", () => {
     expect(await db.select().from(ratingSnapshot).where(eq(ratingSnapshot.userId, m.id))).toHaveLength(0);
     const rows = await db.select().from(booking).where(eq(booking.sessionId, s.id));
     expect(rows.find((r) => r.userId === w.id)?.status).toBe("OFFERED");
+  });
+});
+
+describe("closed for new accounts", () => {
+  it("sign-up is refused while the club hasn't opened", async () => {
+    await db.update(appSettings).set({ signupOpen: false });
+    await auth.api.signUpEmail({ body: { email: "lukket@test.local", name: "Lukket", password: "langtpassword123" }, asResponse: true });
+    expect(await db.select().from(user).where(eq(user.email, "lukket@test.local"))).toHaveLength(0);
   });
 });

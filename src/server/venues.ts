@@ -18,7 +18,7 @@ export async function listVenues(actor: Actor | null) {
   if (!actor) {
     // Visitors who aren't logged in: approved places only, without contact persons.
     const rows = await db.select().from(venue).where(eq(venue.status, "APPROVED")).orderBy(asc(venue.name));
-    return rows.map((r) => ({ ...r, contactName: null, contactPhone: null, contactEmail: null }));
+    return rows.map((r) => ({ ...r, hasContact: !!(r.contactName || r.contactPhone || r.contactEmail), contactName: null, contactPhone: null, contactEmail: null }));
   }
   const visible =
     actor.role === "ADMIN"

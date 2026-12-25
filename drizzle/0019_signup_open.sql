@@ -1,0 +1,1 @@
+ALTER TABLE "app_settings" ADD COLUMN "signup_open" boolean DEFAULT false NOT NULL;

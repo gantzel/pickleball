@@ -15,6 +15,8 @@ export interface Venue {
   contactName: string | null;
   contactPhone: string | null;
   contactEmail: string | null;
+  /** The place has a contact person (shown to logged-in members only). */
+  hasContact?: boolean;
   image: string | null;
   /** Share image from the club's own website, shown from there. */
   preview: string | null;

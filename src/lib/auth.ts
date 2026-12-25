@@ -1,5 +1,6 @@
 import "./deploy-defaults";
 import { betterAuth } from "better-auth";
+import { APIError } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { db } from "@/db";
@@ -31,6 +32,14 @@ export const auth = betterAuth({
   databaseHooks: {
     user: {
       create: {
+        // Closed for new accounts until the club opens (admin setting); the sign-up page says "coming soon".
+        before: async () => {
+          const { signupsOpen } = await import("@/server/settings");
+          if (!(await signupsOpen())) {
+            const t = await getT();
+            throw new APIError("FORBIDDEN", { message: t("Det er ikke muligt at oprette en konto endnu.") });
+          }
+        },
         // New accounts await the club's approval; admins are told (see membership.ts).
         after: async (u) => {
           try {

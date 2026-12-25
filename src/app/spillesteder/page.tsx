@@ -25,6 +25,7 @@ export default async function VenuesPage() {
     contactName: v.contactName,
     contactPhone: v.contactPhone,
     contactEmail: v.contactEmail,
+    hasContact: "hasContact" in v ? !!v.hasContact : !!(v.contactName || v.contactPhone || v.contactEmail),
     image: v.imageKey ? `/api/spillesteder/billede/${v.imageKey}` : null,
     preview: v.imageKey ? null : v.previewImageUrl,
     previewIsLogo: v.previewKind === "logo",

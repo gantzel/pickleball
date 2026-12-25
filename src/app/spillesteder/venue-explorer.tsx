@@ -219,7 +219,7 @@ export function VenueExplorer({
                   {current.contactEmail && <p><a className="link" href={`mailto:${current.contactEmail}`}>{current.contactEmail}</a></p>}
                 </div>
               )}
-              {!loggedIn && <p className="text-xs text-muted">{t("Log ind for at se kontaktpersoner.")}</p>}
+              {!loggedIn && current.hasContact && <p className="text-xs text-muted">{t("Log ind for at se kontaktpersoner.")}</p>}
               {current.website && (
                 <a href={current.website} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm self-start">{t("Besøg {a}", { a: host(current.website) })}</a>
               )}

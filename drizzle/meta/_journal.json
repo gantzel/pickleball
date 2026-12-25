@@ -134,6 +134,13 @@
       "when": 1798232064063,
       "tag": "0018_venue_removal_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798233225400,
+      "tag": "0019_signup_open",
+      "breakpoints": true
     }
   ]
 }

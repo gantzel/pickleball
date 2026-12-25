@@ -522,6 +522,8 @@ export const appSettings = pgTable(
     ratingDropPolicy: ratingDropPolicyEnum("rating_drop_policy")
       .notNull()
       .default("KEEP_AND_FLAG"),
+    /** Whether new people can create an account. Closed until the club opens for members. */
+    signupOpen: boolean("signup_open").notNull().default(false),
     updatedAt: updatedAt(),
   },
   (t) => [check("app_settings_singleton_chk", sql`${t.id} = 1`)],
