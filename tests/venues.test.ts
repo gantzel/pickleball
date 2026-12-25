@@ -81,4 +81,15 @@ describe("venues", () => {
     expect(await db.select().from(venue).where(eq(venue.id, row.id))).toHaveLength(1);
     await expect(requestVenueRemoval({ venueId: row.id, name: "Xavier", email: "ikke-en-mail" })).rejects.toThrow(/e-mail/);
   });
+
+  it("visitors who aren't logged in can suggest a place; it waits for an admin", async () => {
+    const a = await makeUser("ADMIN");
+    const s = await submitVenue(null, { name: "Besøgshallen", city: "Vejle", lat: "55.7", lng: "9.5" });
+    expect(s.status).toBe("PENDING");
+    expect((await listVenues(null)).some((v) => v.id === s.id)).toBe(false);
+    expect((await listVenues(a)).some((v) => v.id === s.id)).toBe(true);
+    const bot = await submitVenue(null, { name: "Spam", lat: "55.7", lng: "9.5", company: "x" });
+    expect(bot.id).toBe("");
+  });
 });
+

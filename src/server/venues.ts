@@ -49,25 +49,41 @@ const venueInput = z.object({
 });
 
 /** A member suggests a place (waits for an admin); an admin adds it directly. */
-export async function submitVenue(actor: Actor, raw: unknown, image?: Buffer) {
+/**
+ * Anyone can suggest a place, also visitors who aren't logged in (actor null). Suggestions wait
+ * for an admin; admins' own places go straight on the map.
+ */
+export async function submitVenue(actor: Actor | null, raw: unknown, image?: Buffer) {
+  const honeypot = (raw as { company?: unknown } | null)?.company;
+  if (typeof honeypot === "string" && honeypot.trim()) return { id: "", status: "PENDING" as const }; // bot
   const parsed = venueInput.safeParse(raw);
   if (!parsed.success) throw new DomainError("VALIDATION", parsed.error.issues[0]?.message ?? "Ugyldige oplysninger");
   const v = parsed.data;
-  const status = actor.role === "ADMIN" ? "APPROVED" : "PENDING";
+  const status = actor?.role === "ADMIN" ? "APPROVED" : "PENDING";
+  if (!actor) {
+    // Keep a flood of anonymous suggestions out.
+    const [{ n }] = await db
+      .select({ n: sql<number>`count(*)::int` })
+      .from(venue)
+      .where(and(eq(venue.status, "PENDING"), isNull(venue.createdById), sql`${venue.createdAt} > now() - interval '1 day'`));
+    if (n >= 30) throw new DomainError("RATE_LIMITED", "Der er kommet mange forslag i dag. Prøv igen i morgen.");
+  }
   const imageKey = image?.length ? await processCover(image) : null;
   const preview = await previewFor(v.website, { lat: v.lat, lng: v.lng });
   const [row] = await db
     .insert(venue)
-    .values({ ...v, imageKey, previewImageUrl: preview?.url ?? null, previewKind: preview?.kind ?? null, previewCredit: preview?.credit ?? null, previewCheckedAt: new Date(), status, createdById: actor.id })
+    .values({ ...v, imageKey, previewImageUrl: preview?.url ?? null, previewKind: preview?.kind ?? null, previewCredit: preview?.credit ?? null, previewCheckedAt: new Date(), status, createdById: actor?.id ?? null })
     .returning({ id: venue.id });
-  await audit(db, { actorId: actor.id, action: "venue.submit", targetType: "venue", targetId: row.id, metadata: { name: v.name, status } });
+  await audit(db, { actorId: actor?.id ?? null, action: "venue.submit", targetType: "venue", targetId: row.id, metadata: { name: v.name, status } });
   if (status === "PENDING") {
     const effects = new Effects();
     await db.transaction((tx) =>
       notifyAdmins(tx, effects, {
         type: "ADMIN_VENUE_PENDING",
         title: "Nyt spillested foreslået",
-        body: `${v.name} er foreslået til kortet over spillesteder. Godkend eller afvis det på kortet.`,
+        body: actor
+          ? `${v.name} er foreslået til kortet over spillesteder. Godkend eller afvis det på kortet.`
+          : `${v.name} er foreslået til kortet over spillesteder af en besøgende, der ikke er logget ind. Godkend eller afvis det på kortet.`,
         link: "/spillesteder",
       }),
     );

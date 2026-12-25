@@ -2,19 +2,20 @@
 
 import { revalidatePath } from "next/cache";
 import { toActionResult, type ActionResult } from "@/lib/errors";
-import { requireAdminUser, requireUser, toActor } from "@/server/current-user";
+import { getCurrentUser, requireAdminUser, toActor } from "@/server/current-user";
 import { deleteVenue, fetchVenuePreviews, handleRemovalRequest, requestVenueRemoval, reviewVenue, setVenueImage, submitVenue } from "@/server/venues";
 
-const FIELDS = ["name", "city", "address", "website", "description", "contactName", "contactPhone", "contactEmail", "lat", "lng"] as const;
+const FIELDS = ["name", "city", "address", "website", "description", "contactName", "contactPhone", "contactEmail", "lat", "lng", "company"] as const;
 
 export async function submitVenueAction(_prev: ActionResult<{ status: string }> | null, form: FormData): Promise<ActionResult<{ status: string }>> {
-  const actor = toActor(await requireUser());
+  const me = await getCurrentUser();
+  const actor = me ? toActor(me) : null;
   const input = Object.fromEntries(FIELDS.map((f) => [f, String(form.get(f) ?? "")]));
   const file = form.get("image");
   const image = file instanceof File && file.size > 0 ? Buffer.from(await file.arrayBuffer()) : undefined;
   const res = await toActionResult(
     () => submitVenue(actor, input, image),
-    actor.role === "ADMIN" ? "Spillestedet er tilføjet til kortet." : "Tak! Spillestedet vises på kortet, når en administrator har godkendt det.",
+    actor?.role === "ADMIN" ? "Spillestedet er tilføjet til kortet." : "Tak! Spillestedet vises på kortet, når en administrator har godkendt det.",
   );
   if (res.ok) revalidatePath("/spillesteder");
   return res;

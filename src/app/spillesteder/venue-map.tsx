@@ -59,6 +59,9 @@ function brand(map: maplibregl.Map) {
   }
 }
 
+/** Desktop (md and up): place cards open above their dot on the map. */
+const isDesktop = () => typeof window !== "undefined" && window.innerWidth >= 768;
+
 export function VenueMap({
   venues,
   selected,
@@ -67,6 +70,7 @@ export function VenueMap({
   pin,
   onPick,
   onBackground,
+  onAnchor,
 }: {
   venues: Venue[];
   selected: string | null;
@@ -75,14 +79,16 @@ export function VenueMap({
   pin: { lat: number; lng: number } | null;
   onPick: (p: { lat: number; lng: number }) => void;
   onBackground: () => void;
+  /** Screen position (in the map box) of the selected place, kept up to date while the map moves. */
+  onAnchor?: (p: { x: number; y: number } | null) => void;
 }) {
   const t = useT();
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<maplibregl.Map | null>(null);
   const markers = useRef(new Map<string, { m: maplibregl.Marker; el: HTMLElement; pending: boolean }>());
   const pinMarker = useRef<maplibregl.Marker | null>(null);
-  const cb = useRef({ picking, onPick, onBackground, onSelect });
-  cb.current = { picking, onPick, onBackground, onSelect };
+  const cb = useRef({ picking, onPick, onBackground, onSelect, onAnchor });
+  cb.current = { picking, onPick, onBackground, onSelect, onAnchor };
 
   useEffect(() => {
     if (!box.current || map.current) return;
@@ -132,7 +138,22 @@ export function VenueMap({
   useEffect(() => {
     for (const [id, { el, pending }] of markers.current) paintDot(el, pending, id === selected);
     const hit = selected ? markers.current.get(selected) : null;
-    if (hit && map.current) map.current.flyTo({ center: hit.m.getLngLat(), zoom: Math.max(map.current.getZoom(), 11), duration: 700 });
+    const m = map.current;
+    if (!hit || !m) {
+      cb.current.onAnchor?.(null);
+      return;
+    }
+    // On desktop the card opens above the dot, so the dot goes in the lower part of the view.
+    m.flyTo({ center: hit.m.getLngLat(), zoom: Math.max(m.getZoom(), 11), duration: 700, offset: isDesktop() ? [0, 150] : [0, 0] });
+    const update = () => {
+      const p = m.project(hit.m.getLngLat());
+      cb.current.onAnchor?.({ x: p.x, y: p.y });
+    };
+    update();
+    m.on("move", update);
+    return () => {
+      m.off("move", update);
+    };
   }, [selected, venues]);
 
   // The pin a member places when suggesting a new place.

@@ -9,7 +9,7 @@ import { formatNumber } from "@/lib/format";
 import { useT } from "@/lib/i18n-react";
 import { TOTAL_A, TOTAL_B, pct } from "@/lib/pickleball-stats";
 import { placeLine } from "./place-line";
-import { Sheet } from "./sheet";
+import { Sheet, useIsPhone } from "./sheet";
 import type { Venue } from "./venue-map";
 
 const VenueMap = dynamic(() => import("./venue-map").then((m) => m.VenueMap), {
@@ -52,6 +52,8 @@ export function VenueExplorer({
   const [busy, start] = useTransition();
   const [note, setNote] = useState<string | null>(null);
   const searchBox = useRef<HTMLDivElement>(null);
+  const phone = useIsPhone();
+  const [anchor, setAnchor] = useState<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     if (state?.ok) {
@@ -92,89 +94,8 @@ export function VenueExplorer({
       if (r.ok) after?.();
     });
 
-  return (
+  const placeCard = current ? (
     <>
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
-        <div className="max-w-xl">
-          <h1 className="font-[family-name:var(--font-display)] text-[2.1rem] font-bold leading-tight sm:text-[2.5rem]">{title}</h1>
-          <p className="mt-1 text-muted">
-            {intro}{" "}
-            <button type="button" className="link" onClick={() => { setRemoving(true); setAdding(false); setShowRemovals(false); }}>{t("Skal et sted fjernes?")}</button>
-          </p>
-          <Link
-            href="/pickleball-i-tal"
-            className="group mt-3 inline-flex items-center gap-2.5 rounded-full bg-court-deep py-1.5 pl-1.5 pr-4 text-sm text-[#f3f1e6] transition hover:bg-court"
-          >
-            <span className="rounded-full bg-ball px-2.5 py-0.5 font-semibold text-court-deep">+{pct(TOTAL_A, TOTAL_B)}%</span>
-            <span>{t("{a} spillere i Danmark", { a: formatNumber(TOTAL_B) })}</span>
-            <span className="font-semibold text-ball">
-              {t("Se tallene")} <span aria-hidden className="inline-block transition group-hover:translate-x-0.5">→</span>
-            </span>
-          </Link>
-        </div>
-        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-          <div ref={searchBox} className="relative flex-1 sm:w-72 sm:flex-none">
-            <label htmlFor="v-search" className="sr-only">{t("Søg efter klub eller by")}</label>
-            <input
-              id="v-search"
-              type="search"
-              autoComplete="off"
-              value={query}
-              onChange={(e) => { setQuery(e.target.value); setOpen(true); }}
-              onFocus={() => setOpen(true)}
-              placeholder={t("Søg efter klub eller by")}
-              className="field"
-            />
-            {open && matches.length > 0 && (
-              <ul className="absolute inset-x-0 top-full z-[1000] mt-1 max-h-80 overflow-y-auto rounded-[12px] border border-line bg-white py-1 shadow-lg">
-                {matches.map((v) => (
-                  <li key={v.id}>
-                    <button
-                      type="button"
-                      className="block w-full px-4 py-2 text-left hover:bg-court-soft"
-                      onClick={() => { setSelected(v.id); setOpen(false); setQuery(v.name); }}
-                    >
-                      <span className="font-medium">{v.name}</span>
-                      {placeLine(v) && <span className="block text-sm text-muted">{placeLine(v)}</span>}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {open && query.trim() && matches.length === 0 && (
-              <p className="absolute inset-x-0 top-full z-[1000] mt-1 rounded-[12px] border border-line bg-white px-4 py-3 text-sm text-muted shadow-lg">{t("Ingen steder matcher søgningen.")}</p>
-            )}
-          </div>
-          {isAdmin && uncheckedSites > 0 && (
-            <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => run(() => fetchVenuePreviewsAction())}>
-              {busy ? t("Henter…") : t("Hent billeder fra hjemmesider ({a})", { a: uncheckedSites })}
-            </button>
-          )}
-          {isAdmin && pendingCount > 0 && (
-            <button type="button" aria-pressed={onlyPending} onClick={() => setOnlyPending((x) => !x)} className={`btn ${onlyPending ? "btn-primary" : "btn-secondary"}`}>
-              {t("Forslag ({a})", { a: pendingCount })}
-            </button>
-          )}
-          {isAdmin && removals.length > 0 && (
-            <button type="button" aria-pressed={showRemovals} onClick={() => { setShowRemovals((x) => !x); setSelected(null); setAdding(false); }} className={`btn ${showRemovals ? "btn-primary" : "btn-secondary"}`}>
-              {t("Fjernelser ({a})", { a: removals.length })}
-            </button>
-          )}
-          {loggedIn ? (
-            <button type="button" className="btn btn-primary" onClick={() => { setAdding(true); setSelected(null); setShowRemovals(false); }}>{t("Tilføj et spillested")}</button>
-          ) : (
-            <Link href="/login?next=/spillesteder" className="btn btn-secondary">{t("Log ind for at tilføje")}</Link>
-          )}
-        </div>
-      </div>
-      {note && <p role="status" className="mb-3 text-sm font-medium text-court">{note}</p>}
-
-      {/* Full width of the screen, whatever the page container is. */}
-      <div className="relative left-1/2 h-[calc(100dvh-19rem)] min-h-[26rem] w-screen -translate-x-1/2 overflow-hidden border-t border-line md:h-[calc(100dvh-13.5rem)]">
-        <VenueMap venues={onMap} selected={selected} onSelect={(id) => { setSelected(id); setAdding(false); setRemoving(false); setShowRemovals(false); }} picking={adding} pin={pin} onPick={setPin} onBackground={() => { setSelected(null); setRemoving(false); }} />
-
-        {current && !adding && !removing && !showRemovals && (
-          <Sheet key={current.id} label={current.name} onClose={() => setSelected(null)}>
             {current.image ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={current.image} alt="" className="aspect-[16/9] w-full object-cover" />
@@ -259,6 +180,89 @@ export function VenueExplorer({
                 </div>
               )}
             </div>
+    </>
+  ) : null;
+
+  return (
+    <>
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+        <div className="max-w-xl">
+          <h1 className="font-[family-name:var(--font-display)] text-[2.1rem] font-bold leading-tight sm:text-[2.5rem]">{title}</h1>
+          <p className="mt-1 text-muted">
+            {intro}{" "}
+            <button type="button" className="link" onClick={() => { setRemoving(true); setAdding(false); setShowRemovals(false); }}>{t("Skal et sted fjernes?")}</button>
+          </p>
+          <Link
+            href="/pickleball-i-tal"
+            className="group mt-3 inline-flex items-center gap-2.5 rounded-full bg-court-deep py-1.5 pl-1.5 pr-4 text-sm text-[#f3f1e6] transition hover:bg-court"
+          >
+            <span className="rounded-full bg-ball px-2.5 py-0.5 font-semibold text-court-deep">+{pct(TOTAL_A, TOTAL_B)}%</span>
+            <span>{t("{a} spillere i Danmark", { a: formatNumber(TOTAL_B) })}</span>
+            <span className="font-semibold text-ball">
+              {t("Se tallene")} <span aria-hidden className="inline-block transition group-hover:translate-x-0.5">→</span>
+            </span>
+          </Link>
+        </div>
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+          <div ref={searchBox} className="relative flex-1 sm:w-72 sm:flex-none">
+            <label htmlFor="v-search" className="sr-only">{t("Søg efter klub eller by")}</label>
+            <input
+              id="v-search"
+              type="search"
+              autoComplete="off"
+              value={query}
+              onChange={(e) => { setQuery(e.target.value); setOpen(true); }}
+              onFocus={() => setOpen(true)}
+              placeholder={t("Søg efter klub eller by")}
+              className="field"
+            />
+            {open && matches.length > 0 && (
+              <ul className="absolute inset-x-0 top-full z-[1000] mt-1 max-h-80 overflow-y-auto rounded-[12px] border border-line bg-white py-1 shadow-lg">
+                {matches.map((v) => (
+                  <li key={v.id}>
+                    <button
+                      type="button"
+                      className="block w-full px-4 py-2 text-left hover:bg-court-soft"
+                      onClick={() => { setSelected(v.id); setOpen(false); setQuery(v.name); }}
+                    >
+                      <span className="font-medium">{v.name}</span>
+                      {placeLine(v) && <span className="block text-sm text-muted">{placeLine(v)}</span>}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {open && query.trim() && matches.length === 0 && (
+              <p className="absolute inset-x-0 top-full z-[1000] mt-1 rounded-[12px] border border-line bg-white px-4 py-3 text-sm text-muted shadow-lg">{t("Ingen steder matcher søgningen.")}</p>
+            )}
+          </div>
+          {isAdmin && uncheckedSites > 0 && (
+            <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => run(() => fetchVenuePreviewsAction())}>
+              {busy ? t("Henter…") : t("Hent billeder fra hjemmesider ({a})", { a: uncheckedSites })}
+            </button>
+          )}
+          {isAdmin && pendingCount > 0 && (
+            <button type="button" aria-pressed={onlyPending} onClick={() => setOnlyPending((x) => !x)} className={`btn ${onlyPending ? "btn-primary" : "btn-secondary"}`}>
+              {t("Forslag ({a})", { a: pendingCount })}
+            </button>
+          )}
+          {isAdmin && removals.length > 0 && (
+            <button type="button" aria-pressed={showRemovals} onClick={() => { setShowRemovals((x) => !x); setSelected(null); setAdding(false); }} className={`btn ${showRemovals ? "btn-primary" : "btn-secondary"}`}>
+              {t("Fjernelser ({a})", { a: removals.length })}
+            </button>
+          )}
+          <button type="button" className="btn btn-primary" onClick={() => { setAdding(true); setSelected(null); setShowRemovals(false); setRemoving(false); }}>{t("Tilføj et spillested")}</button>
+        </div>
+      </div>
+      {note && <p role="status" className="mb-3 text-sm font-medium text-court">{note}</p>}
+
+      {/* Full width of the screen, whatever the page container is. */}
+      <div className="relative left-1/2 h-[calc(100dvh-19rem)] min-h-[26rem] w-screen -translate-x-1/2 overflow-hidden border-t border-line md:h-[calc(100dvh-13.5rem)]">
+        <VenueMap venues={onMap} selected={selected} onSelect={(id) => { setSelected(id); setAdding(false); setRemoving(false); setShowRemovals(false); }} picking={adding} pin={pin} onPick={setPin} onBackground={() => { setSelected(null); setRemoving(false); }} onAnchor={setAnchor} />
+
+        {current && phone && !adding && !removing && !showRemovals && (
+          <Sheet key={current.id} label={current.name} onClose={() => setSelected(null)}>
+            {placeCard}
           </Sheet>
         )}
 
@@ -338,6 +342,9 @@ export function VenueExplorer({
               {pin ? t("Placering valgt. Klik igen på kortet for at flytte den.") : t("Klik på kortet, hvor der spilles.")}
             </p>
             <input type="hidden" name="lat" value={pin?.lat ?? ""} />
+            <div className="absolute -left-[9999px]" aria-hidden="true">
+              <label>Company<input name="company" tabIndex={-1} autoComplete="off" /></label>
+            </div>
             <input type="hidden" name="lng" value={pin?.lng ?? ""} />
             <div>
               <label className="label" htmlFor="v-name">{t("Klub eller hal")}</label>
@@ -380,6 +387,20 @@ export function VenueExplorer({
             <FormMessage state={state} />
           </form>
           </Sheet>
+        )}
+        {current && !phone && anchor && !adding && !removing && !showRemovals && (
+          // Desktop: the card opens right above the dot, with a small arrow pointing at it.
+          <article
+            key={current.id}
+            aria-label={current.name}
+            className="pop-in absolute z-[500] w-[21rem] -translate-x-1/2 -translate-y-full"
+            style={{ left: anchor.x, top: anchor.y - 18 }}
+          >
+            <div className="overflow-y-auto overscroll-contain rounded-[16px] bg-white shadow-[0_12px_40px_rgba(0,0,0,0.22)]" style={{ maxHeight: Math.max(220, anchor.y - 40) }}>
+              {placeCard}
+            </div>
+            <span aria-hidden className="absolute left-1/2 top-full -mt-[7px] h-3.5 w-3.5 -translate-x-1/2 rotate-45 bg-white shadow-[3px_3px_6px_rgba(0,0,0,0.08)]" />
+          </article>
         )}
       </div>
     </>
