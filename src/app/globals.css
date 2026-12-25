@@ -184,3 +184,11 @@
     text-decoration-thickness: 2px;
   }
 }
+
+/* Bottom sheet on the places map (phones) */
+@keyframes sheet-in {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+.sheet-in { animation: sheet-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@media (prefers-reduced-motion: reduce) { .sheet-in { animation: none; } }

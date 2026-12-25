@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { toActionResult, type ActionResult } from "@/lib/errors";
 import { requireAdminUser, requireUser, toActor } from "@/server/current-user";
-import { deleteVenue, fetchVenuePreviews, reviewVenue, setVenueImage, submitVenue } from "@/server/venues";
+import { deleteVenue, fetchVenuePreviews, handleRemovalRequest, requestVenueRemoval, reviewVenue, setVenueImage, submitVenue } from "@/server/venues";
 
 const FIELDS = ["name", "city", "address", "website", "description", "contactName", "contactPhone", "contactEmail", "lat", "lng"] as const;
 
@@ -54,5 +54,17 @@ export async function fetchVenuePreviewsAction(): Promise<ActionResult<{ left: n
   });
   revalidatePath("/spillesteder");
   if (res.ok && res.data) res.message = `${found} billeder fundet. ${res.data.left} hjemmesider mangler at blive tjekket.`;
+  return res;
+}
+
+export async function requestVenueRemovalAction(_prev: ActionResult<void> | null, form: FormData): Promise<ActionResult<void>> {
+  const input = Object.fromEntries(["venueId", "name", "email", "reason", "website"].map((f) => [f, String(form.get(f) ?? "")]));
+  return toActionResult(() => requestVenueRemoval(input), "Tak. Vi har modtaget din anmodning og fjerner stedet, når vi har tjekket den.");
+}
+
+export async function handleRemovalRequestAction(id: string, remove: boolean): Promise<ActionResult<void>> {
+  const actor = toActor(await requireAdminUser());
+  const res = await toActionResult(() => handleRemovalRequest(actor, id, remove), remove ? "Spillestedet er fjernet, og personen har fået besked." : "Anmodningen er afvist.");
+  revalidatePath("/spillesteder");
   return res;
 }

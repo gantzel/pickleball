@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
-import { venue } from "@/db/schema";
-import { listVenues, reviewVenue, submitVenue } from "@/server/venues";
+import { notification, venue, venueRemovalRequest } from "@/db/schema";
+import { handleRemovalRequest, listRemovalRequests, listVenues, requestVenueRemoval, reviewVenue, submitVenue } from "@/server/venues";
 import { makeUser, resetDb } from "./helpers";
 
 describe("venues", () => {
@@ -47,5 +47,38 @@ describe("venues", () => {
     expect(rows.map((r) => r.name)).toEqual(["Åben hal"]);
     expect(rows[0].contactName).toBeNull();
     expect(rows[0].contactPhone).toBeNull();
+  });
+
+  it("removal requests go to the admins and remove nothing by themselves", async () => {
+    const a = await makeUser("ADMIN");
+    const [row] = await db.insert(venue).values({ name: "Fjernhallen", lat: 55.5, lng: 10.5, status: "APPROVED" }).returning();
+    await requestVenueRemoval({ venueId: row.id, name: "Ole Hansen", email: "Ole@Klub.dk", reason: "Vi er stoppet" });
+    expect((await db.select().from(venue).where(eq(venue.id, row.id))).length).toBe(1);
+    const reqs = await listRemovalRequests(a);
+    expect(reqs).toHaveLength(1);
+    expect(reqs[0]).toMatchObject({ venueName: "Fjernhallen", email: "ole@klub.dk" });
+    const notes = await db.select().from(notification).where(eq(notification.userId, a.id));
+    expect(notes.some((n) => n.type === "ADMIN_VENUE_REMOVAL")).toBe(true);
+
+    // Honeypot filled in: silently ignored.
+    await requestVenueRemoval({ venueId: row.id, name: "Bot", email: "bot@x.dk", website: "spam" });
+    expect(await listRemovalRequests(a)).toHaveLength(1);
+
+    const m = await makeUser("MEMBER");
+    await expect(handleRemovalRequest(m, reqs[0].id, true)).rejects.toThrow();
+    await handleRemovalRequest(a, reqs[0].id, true);
+    expect(await db.select().from(venue).where(eq(venue.id, row.id))).toHaveLength(0);
+    expect(await db.select().from(venueRemovalRequest)).toHaveLength(0);
+  });
+
+  it("a rejected removal request keeps the place", async () => {
+    const a = await makeUser("ADMIN");
+    const [row] = await db.insert(venue).values({ name: "Bliverhallen", lat: 55.5, lng: 10.5, status: "APPROVED" }).returning();
+    await requestVenueRemoval({ venueId: row.id, name: "Konkurrent", email: "k@k.dk" });
+    const [r] = await listRemovalRequests(a);
+    await handleRemovalRequest(a, r.id, false);
+    expect(await listRemovalRequests(a)).toHaveLength(0);
+    expect(await db.select().from(venue).where(eq(venue.id, row.id))).toHaveLength(1);
+    await expect(requestVenueRemoval({ venueId: row.id, name: "Xavier", email: "ikke-en-mail" })).rejects.toThrow(/e-mail/);
   });
 });

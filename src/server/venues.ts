@@ -1,11 +1,12 @@
-import { and, asc, eq, isNull, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
-import { venue } from "@/db/schema";
+import { venue, venueRemovalRequest } from "@/db/schema";
 import { DomainError } from "@/lib/errors";
 import { requireAdmin, type Actor } from "./actor";
 import { audit } from "./audit";
 import { Effects } from "./effects";
+import { sendMail } from "./mailer";
 import { notifyAdmins } from "./notify";
 import { previewFor } from "./link-preview";
 import { deleteAvatarFile, processCover } from "./uploads";
@@ -128,4 +129,85 @@ export async function fetchVenuePreviews(actor: Actor | null, batch = 12) {
   );
   const [{ left }] = await db.select({ left: sql<number>`count(*)::int` }).from(venue).where(and(isNull(venue.imageKey), isNull(venue.previewCheckedAt)));
   return { checked: todo.length, found, left };
+}
+
+// ─── Removal requests ────────────────────────────────────────────────────────
+
+const removalInput = z.object({
+  venueId: z.string().min(1),
+  name: z.string().trim().min(2, "Skriv dit navn").max(80),
+  email: z.string().trim().email("Skriv en gyldig e-mailadresse").max(120),
+  reason: z.string().trim().max(600).optional().transform((v) => v || null),
+  /** Honeypot: hidden field people don't see; bots fill it in. */
+  website: z.string().optional(),
+});
+
+/**
+ * Anyone (also visitors who aren't logged in) can ask to have a place removed.
+ * Nothing is removed automatically: the admins are notified and check the request.
+ */
+export async function requestVenueRemoval(raw: unknown) {
+  const parsed = removalInput.safeParse(raw);
+  if (!parsed.success) throw new DomainError("VALIDATION", parsed.error.issues[0]?.message ?? "Ugyldige oplysninger");
+  const r = parsed.data;
+  if (r.website) return; // bot
+  const [v] = await db.select({ id: venue.id, name: venue.name }).from(venue).where(and(eq(venue.id, r.venueId), eq(venue.status, "APPROVED")));
+  if (!v) throw new DomainError("NOT_FOUND", "Spillestedet findes ikke.");
+  const [{ open }] = await db
+    .select({ open: sql<number>`count(*)::int` })
+    .from(venueRemovalRequest)
+    .where(and(eq(venueRemovalRequest.venueId, v.id), isNull(venueRemovalRequest.handledAt)));
+  if (open >= 5) return; // enough already waiting for this place
+  const [row] = await db.insert(venueRemovalRequest).values({ venueId: v.id, name: r.name, email: r.email.toLowerCase(), reason: r.reason }).returning({ id: venueRemovalRequest.id });
+  await audit(db, { actorId: null, action: "venue.removal_request", targetType: "venue", targetId: v.id, metadata: { requestId: row.id } });
+  const effects = new Effects();
+  await db.transaction((tx) =>
+    notifyAdmins(tx, effects, {
+      type: "ADMIN_VENUE_REMOVAL",
+      title: "Anmodning om at fjerne et spillested",
+      body: `${r.name} (${r.email}) beder om at få ${v.name} fjernet fra kortet.${r.reason ? ` Begrundelse: ${r.reason}` : ""} Tjek at det er en rigtig person, og fjern eller afvis det på kortet.`,
+      link: "/spillesteder",
+    }),
+  );
+  await effects.flush();
+}
+
+export async function listRemovalRequests(actor: Actor) {
+  requireAdmin(actor);
+  return db
+    .select({
+      id: venueRemovalRequest.id,
+      venueId: venueRemovalRequest.venueId,
+      venueName: venue.name,
+      name: venueRemovalRequest.name,
+      email: venueRemovalRequest.email,
+      reason: venueRemovalRequest.reason,
+      createdAt: venueRemovalRequest.createdAt,
+    })
+    .from(venueRemovalRequest)
+    .innerJoin(venue, eq(venue.id, venueRemovalRequest.venueId))
+    .where(isNull(venueRemovalRequest.handledAt))
+    .orderBy(desc(venueRemovalRequest.createdAt));
+}
+
+/** Admin decision: remove the place (and tell the person who asked) or reject the request. */
+export async function handleRemovalRequest(actor: Actor, id: string, remove: boolean) {
+  requireAdmin(actor);
+  const [req] = await db
+    .select({ venueId: venueRemovalRequest.venueId, email: venueRemovalRequest.email, name: venueRemovalRequest.name, venueName: venue.name })
+    .from(venueRemovalRequest)
+    .innerJoin(venue, eq(venue.id, venueRemovalRequest.venueId))
+    .where(and(eq(venueRemovalRequest.id, id), isNull(venueRemovalRequest.handledAt)));
+  if (!req) throw new DomainError("NOT_FOUND", "Anmodningen findes ikke længere.");
+  if (remove) {
+    await deleteVenue(actor, req.venueId); // cascades the requests
+    await sendMail({
+      to: req.email,
+      subject: `${req.venueName} er fjernet fra kortet`,
+      text: `Hej ${req.name}\n\n${req.venueName} er nu fjernet fra kortet over spillesteder på Copenhagen Pickleball Collective, som du bad om.\n\nVenlig hilsen\nCopenhagen Pickleball Collective`,
+    });
+  } else {
+    await db.update(venueRemovalRequest).set({ handledAt: new Date() }).where(eq(venueRemovalRequest.id, id));
+    await audit(db, { actorId: actor.id, action: "venue.removal_reject", targetType: "venue", targetId: req.venueId });
+  }
 }

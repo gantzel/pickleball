@@ -1,6 +1,6 @@
 import { getT } from "@/lib/i18n-react";
 import { getCurrentUser, toActor } from "@/server/current-user";
-import { listVenues } from "@/server/venues";
+import { listRemovalRequests, listVenues } from "@/server/venues";
 import { VenueExplorer } from "./venue-explorer";
 
 /** Fetching share images from club websites can take a while. */
@@ -34,8 +34,10 @@ export default async function VenuesPage() {
     pending: v.status === "PENDING",
     mine: !!me && v.createdById === me.id,
   }));
+  const removals = me?.role === "ADMIN" ? (await listRemovalRequests(toActor(me))).map((r) => ({ ...r, createdAt: r.createdAt.toISOString() })) : [];
   return (
     <VenueExplorer
+      removals={removals}
       venues={venues}
       isAdmin={me?.role === "ADMIN"}
       loggedIn={!!me}

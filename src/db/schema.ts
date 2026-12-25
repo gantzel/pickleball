@@ -597,6 +597,21 @@ export const venue = pgTable(
   (t) => [index("venue_status_idx").on(t.status)],
 );
 
+/** Someone asks to have a place taken off the map; an admin checks the request and removes it or rejects it. */
+export const venueRemovalRequest = pgTable(
+  "venue_removal_request",
+  {
+    id: id(),
+    venueId: text("venue_id").notNull().references(() => venue.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    email: text("email").notNull(),
+    reason: text("reason"),
+    createdAt: createdAt(),
+    handledAt: timestamp("handled_at", { withTimezone: true }),
+  },
+  (t) => [index("venue_removal_request_venue_idx").on(t.venueId)],
+);
+
 export const trainingLevelRelations = relations(trainingLevel, ({ many }) => ({
   sessions: many(trainingSession),
 }));

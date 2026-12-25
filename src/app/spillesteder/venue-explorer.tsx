@@ -3,18 +3,21 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useActionState, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { deleteVenueAction, fetchVenuePreviewsAction, reviewVenueAction, setVenueImageAction, submitVenueAction } from "@/app/actions/venues";
+import { deleteVenueAction, fetchVenuePreviewsAction, handleRemovalRequestAction, requestVenueRemovalAction, reviewVenueAction, setVenueImageAction, submitVenueAction } from "@/app/actions/venues";
 import { FormMessage } from "@/components/form-message";
 import { formatNumber } from "@/lib/format";
 import { useT } from "@/lib/i18n-react";
 import { TOTAL_A, TOTAL_B, pct } from "@/lib/pickleball-stats";
 import { placeLine } from "./place-line";
+import { Sheet } from "./sheet";
 import type { Venue } from "./venue-map";
 
 const VenueMap = dynamic(() => import("./venue-map").then((m) => m.VenueMap), {
   ssr: false,
   loading: () => <div className="h-full w-full animate-pulse bg-court-soft" />,
 });
+
+export type RemovalRequest = { id: string; venueId: string; venueName: string; name: string; email: string; reason: string | null; createdAt: string };
 
 const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, "");
 
@@ -23,6 +26,7 @@ export function VenueExplorer({
   isAdmin,
   loggedIn,
   uncheckedSites,
+  removals,
   title,
   intro,
 }: {
@@ -30,6 +34,7 @@ export function VenueExplorer({
   isAdmin: boolean;
   loggedIn: boolean;
   uncheckedSites: number;
+  removals: RemovalRequest[];
   title: string;
   intro: string;
 }) {
@@ -41,6 +46,9 @@ export function VenueExplorer({
   const [adding, setAdding] = useState(false);
   const [pin, setPin] = useState<{ lat: number; lng: number } | null>(null);
   const [state, formAction, saving] = useActionState(submitVenueAction, null);
+  const [removing, setRemoving] = useState(false);
+  const [showRemovals, setShowRemovals] = useState(false);
+  const [rmState, rmAction, rmSaving] = useActionState(requestVenueRemovalAction, null);
   const [busy, start] = useTransition();
   const [note, setNote] = useState<string | null>(null);
   const searchBox = useRef<HTMLDivElement>(null);
@@ -52,6 +60,14 @@ export function VenueExplorer({
       setNote(state.message ? t(state.message) : null);
     }
   }, [state, t]);
+
+  useEffect(() => {
+    if (rmState?.ok) {
+      setRemoving(false);
+      setSelected(null);
+      setNote(rmState.message ? t(rmState.message) : null);
+    }
+  }, [rmState, t]);
 
   useEffect(() => {
     const close = (e: MouseEvent) => searchBox.current && !searchBox.current.contains(e.target as Node) && setOpen(false);
@@ -135,8 +151,13 @@ export function VenueExplorer({
               {t("Forslag ({a})", { a: pendingCount })}
             </button>
           )}
+          {isAdmin && removals.length > 0 && (
+            <button type="button" aria-pressed={showRemovals} onClick={() => { setShowRemovals((x) => !x); setSelected(null); setAdding(false); }} className={`btn ${showRemovals ? "btn-primary" : "btn-secondary"}`}>
+              {t("Fjernelser ({a})", { a: removals.length })}
+            </button>
+          )}
           {loggedIn ? (
-            <button type="button" className="btn btn-primary" onClick={() => { setAdding(true); setSelected(null); }}>{t("Tilføj et spillested")}</button>
+            <button type="button" className="btn btn-primary" onClick={() => { setAdding(true); setSelected(null); setShowRemovals(false); }}>{t("Tilføj et spillested")}</button>
           ) : (
             <Link href="/login?next=/spillesteder" className="btn btn-secondary">{t("Log ind for at tilføje")}</Link>
           )}
@@ -146,10 +167,10 @@ export function VenueExplorer({
 
       {/* Full width of the screen, whatever the page container is. */}
       <div className="relative left-1/2 h-[calc(100dvh-19rem)] min-h-[26rem] w-screen -translate-x-1/2 overflow-hidden border-t border-line md:h-[calc(100dvh-13.5rem)]">
-        <VenueMap venues={onMap} selected={selected} onSelect={(id) => { setSelected(id); setAdding(false); }} picking={adding} pin={pin} onPick={setPin} onBackground={() => setSelected(null)} />
+        <VenueMap venues={onMap} selected={selected} onSelect={(id) => { setSelected(id); setAdding(false); setRemoving(false); setShowRemovals(false); }} picking={adding} pin={pin} onPick={setPin} onBackground={() => { setSelected(null); setRemoving(false); }} />
 
-        {current && !adding && (
-          <article className="absolute bottom-3 left-3 right-3 z-[500] max-h-[calc(100%-1.5rem)] overflow-y-auto rounded-[16px] bg-white shadow-xl sm:bottom-auto sm:right-auto sm:top-3 sm:w-[22rem]">
+        {current && !adding && !removing && (
+          <Sheet key={current.id} label={current.name} onClose={() => setSelected(null)}>
             {current.image ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={current.image} alt="" className="aspect-[16/9] w-full object-cover" />
@@ -198,6 +219,9 @@ export function VenueExplorer({
               {current.website && (
                 <a href={current.website} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm self-start">{t("Besøg {a}", { a: host(current.website) })}</a>
               )}
+              {!current.pending && !isAdmin && (
+                <button type="button" className="link self-start pt-1 text-xs text-muted" onClick={() => setRemoving(true)}>{t("Bed om at få stedet fjernet")}</button>
+              )}
               {isAdmin && (
                 <div className="space-y-2 border-t border-line pt-3">
                   {current.pending ? (
@@ -234,11 +258,69 @@ export function VenueExplorer({
                 </div>
               )}
             </div>
-          </article>
+          </Sheet>
+        )}
+
+        {current && removing && (
+          <Sheet as="div" key={`rm-${current.id}`} label={t("Bed om at få stedet fjernet")} onClose={() => setRemoving(false)}>
+            <form action={rmAction} className="space-y-3 p-4">
+              <div className="flex items-start justify-between gap-3">
+                <h2 className="font-[family-name:var(--font-display)] text-lg font-bold leading-snug">{t("Fjern {a} fra kortet", { a: current.name })}</h2>
+                <button type="button" className="link shrink-0 text-sm" onClick={() => setRemoving(false)}>{t("Annullér")}</button>
+              </div>
+              <p className="text-sm text-muted">{t("Repræsenterer du stedet og vil have det fjernet? Send en anmodning. Vi tjekker den og fjerner stedet, og du får en mail, når det er sket.")}</p>
+              <input type="hidden" name="venueId" value={current.id} />
+              <div className="absolute -left-[9999px]" aria-hidden="true">
+                <label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
+              </div>
+              <div>
+                <label className="label" htmlFor="rm-name">{t("Dit navn")}</label>
+                <input id="rm-name" name="name" required minLength={2} maxLength={80} autoComplete="name" className="field" />
+              </div>
+              <div>
+                <label className="label" htmlFor="rm-email">{t("Din e-mail")}</label>
+                <input id="rm-email" name="email" type="email" required maxLength={120} autoComplete="email" className="field" />
+              </div>
+              <div>
+                <label className="label" htmlFor="rm-reason">{t("Hvorfor skal stedet fjernes? (valgfrit)")}</label>
+                <textarea id="rm-reason" name="reason" rows={3} maxLength={600} className="field" placeholder={t("Fx: vi spiller ikke pickleball længere, eller jeg er formand i klubben")} />
+              </div>
+              <button className="btn btn-primary btn-sm" disabled={rmSaving}>{rmSaving ? t("Sender…") : t("Send anmodning")}</button>
+              <FormMessage state={rmState} />
+            </form>
+          </Sheet>
+        )}
+
+        {isAdmin && showRemovals && !adding && (
+          <Sheet as="div" label={t("Anmodninger om fjernelse")} onClose={() => setShowRemovals(false)}>
+            <div className="space-y-3 p-4">
+              <div className="flex items-center justify-between">
+                <h2 className="font-[family-name:var(--font-display)] text-lg font-bold">{t("Anmodninger om fjernelse")}</h2>
+                <button type="button" className="link text-sm" onClick={() => setShowRemovals(false)}>{t("Luk")}</button>
+              </div>
+              <p className="text-sm text-muted">{t("Tjek at det er en rigtig person, der repræsenterer stedet, fx ved at skrive til dem.")}</p>
+              {removals.length === 0 && <p className="text-sm">{t("Ingen anmodninger lige nu.")}</p>}
+              <ul className="space-y-3">
+                {removals.map((r) => (
+                  <li key={r.id} className="space-y-1.5 rounded-[12px] bg-paper p-3 text-sm">
+                    <button type="button" className="link font-semibold" onClick={() => { setSelected(r.venueId); setShowRemovals(false); }}>{r.venueName}</button>
+                    <p>{r.name} · <a className="link" href={`mailto:${r.email}`}>{r.email}</a></p>
+                    {r.reason && <p className="text-muted">“{r.reason}”</p>}
+                    <p className="text-xs text-muted">{new Date(r.createdAt).toLocaleDateString()}</p>
+                    <div className="flex gap-2 pt-1">
+                      <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => confirm(t("Fjern {a} fra kortet?", { a: r.venueName })) && run(() => handleRemovalRequestAction(r.id, true))}>{t("Fjern stedet")}</button>
+                      <button type="button" className="btn btn-secondary btn-sm" disabled={busy} onClick={() => run(() => handleRemovalRequestAction(r.id, false))}>{t("Afvis")}</button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </Sheet>
         )}
 
         {adding && (
-          <form action={formAction} className="absolute bottom-3 left-3 right-3 z-[500] max-h-[calc(100%-1.5rem)] space-y-3 overflow-y-auto rounded-[16px] bg-white p-4 shadow-xl sm:bottom-auto sm:right-auto sm:top-3 sm:w-[22rem]">
+          <Sheet as="div" label={t("Tilføj et spillested")} onClose={() => { setAdding(false); setPin(null); }}>
+          <form action={formAction} className="space-y-3 p-4">
             <div className="flex items-center justify-between">
               <h2 className="font-[family-name:var(--font-display)] text-lg font-bold">{t("Tilføj et spillested")}</h2>
               <button type="button" className="link text-sm" onClick={() => { setAdding(false); setPin(null); }}>{t("Annullér")}</button>
@@ -288,6 +370,7 @@ export function VenueExplorer({
             {!isAdmin && <p className="hint">{t("En administrator godkender forslaget, før det vises for alle.")}</p>}
             <FormMessage state={state} />
           </form>
+          </Sheet>
         )}
       </div>
     </>
