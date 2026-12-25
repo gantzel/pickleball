@@ -1,5 +1,7 @@
 /* English translations. Keys are the Danish source text; {a}, {b}… are placeholders. */
 export const en: Record<string, string> = {
+  "Linket virker, vis ikke som fejl": "The link works, don't flag it",
+  "Linket er markeret som OK.": "The link is marked as OK.",
   "Tjek links": "Check links",
   "Tjekker links…": "Checking links…",
   "Tjek af links": "Link check",

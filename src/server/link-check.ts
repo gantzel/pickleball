@@ -1,6 +1,7 @@
-import { isNotNull } from "drizzle-orm";
+import { eq, isNotNull } from "drizzle-orm";
 import { db } from "@/db";
 import { venue } from "@/db/schema";
+import { DomainError } from "@/lib/errors";
 import { requireAdmin, type Actor } from "./actor";
 import { publicUrl } from "./link-preview";
 
@@ -58,7 +59,9 @@ export async function checkLink(raw: string): Promise<{ problem: string; certain
 /** Checks every place's website (16 at a time) and lists the ones that look broken. */
 export async function checkVenueLinks(actor: Actor): Promise<{ checked: number; problems: LinkProblem[] }> {
   requireAdmin(actor);
-  const rows = await db.select({ id: venue.id, name: venue.name, website: venue.website }).from(venue).where(isNotNull(venue.website));
+  const all = await db.select({ id: venue.id, name: venue.name, website: venue.website, okUrl: venue.linkOkUrl }).from(venue).where(isNotNull(venue.website));
+  // Links an admin has marked as fine are skipped until the address changes.
+  const rows = all.filter((r) => r.okUrl !== r.website);
   const problems: LinkProblem[] = [];
   let i = 0;
   await Promise.all(
@@ -71,5 +74,13 @@ export async function checkVenueLinks(actor: Actor): Promise<{ checked: number; 
     }),
   );
   problems.sort((a, b) => Number(b.certain) - Number(a.certain) || a.name.localeCompare(b.name, "da"));
-  return { checked: rows.length, problems };
+  return { checked: all.length, problems };
+}
+
+/** Admin marks a flagged link as fine (e.g. a redirect to the club's new domain). */
+export async function markLinkOk(actor: Actor, id: string) {
+  requireAdmin(actor);
+  const [row] = await db.select({ website: venue.website }).from(venue).where(eq(venue.id, id));
+  if (!row?.website) throw new DomainError("NOT_FOUND", "Spillestedet findes ikke.");
+  await db.update(venue).set({ linkOkUrl: row.website }).where(eq(venue.id, id));
 }

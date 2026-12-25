@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useActionState, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { checkVenueLinksAction, deleteVenueAction, fetchVenuePreviewsAction, handleRemovalRequestAction, requestVenueRemovalAction, reviewVenueAction, setVenueImageAction, submitVenueAction } from "@/app/actions/venues";
+import { checkVenueLinksAction, markLinkOkAction, deleteVenueAction, fetchVenuePreviewsAction, handleRemovalRequestAction, requestVenueRemovalAction, reviewVenueAction, setVenueImageAction, submitVenueAction } from "@/app/actions/venues";
 import { FormMessage } from "@/components/form-message";
 import { formatNumber } from "@/lib/format";
 import { useT } from "@/lib/i18n-react";
@@ -340,6 +340,14 @@ export function VenueExplorer({
                     <button type="button" className="link font-semibold" onClick={() => { setLinks(null); setSelected(p.id); }}>{p.name}</button>
                     <p className={p.certain ? "font-medium text-alert" : "text-wait"}>{t(p.problem)}</p>
                     <a href={p.website} target="_blank" rel="noopener noreferrer" className="link break-all text-xs text-muted">{p.website}</a>
+                    <button
+                      type="button"
+                      className="link mt-1 block text-xs"
+                      disabled={busy}
+                      onClick={() => run(() => markLinkOkAction(p.id), () => setLinks((l) => (l ? { ...l, problems: l.problems.filter((x) => x.id !== p.id) } : l)))}
+                    >
+                      {t("Linket virker, vis ikke som fejl")}
+                    </button>
                   </li>
                 ))}
               </ul>

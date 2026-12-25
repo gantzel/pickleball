@@ -588,6 +588,8 @@ export const venue = pgTable(
     previewKind: text("preview_kind"),
     /** Credit line for a freely licensed photo (author, licence); null for the club's own site. */
     previewCredit: text("preview_credit"),
+    /** The website address an admin has confirmed works, so the link check doesn't flag its redirect. */
+    linkOkUrl: text("link_ok_url"),
     lat: doublePrecision("lat").notNull(),
     lng: doublePrecision("lng").notNull(),
     status: venueStatusEnum("status").notNull().default("PENDING"),

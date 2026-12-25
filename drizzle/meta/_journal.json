@@ -169,6 +169,13 @@
       "when": 1798236417079,
       "tag": "0023_obg_link",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798236847487,
+      "tag": "0024_link_ok",
+      "breakpoints": true
     }
   ]
 }
