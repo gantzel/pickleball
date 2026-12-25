@@ -441,6 +441,7 @@ export const en: Record<string, string> = {
   "Forbindelsen til DUPR er ikke aktiveret endnu. Klubben afventer adgang til DUPR&apos;s officielle integration. Indtil da kan ratings ikke verificeres, og din rating kan ikke indtastes manuelt.": "The connection to DUPR hasn't been activated yet. The club is waiting for access to DUPR's official integration. Until then, ratings can't be verified, and your rating can't be entered manually.",
   "Forbindelser med problemer": "Connections with problems",
   "Forbinder din DUPR-profil …": "Connecting your DUPR profile …",
+  "Foreningen Copenhagen Pickleball Collective, hjemsted Københavns Kommune. Kontakt om persondata:": "The association Copenhagen Pickleball Collective, registered in the Municipality of Copenhagen. Contact about personal data:",
   "Foreningen Copenhagen Pickleball Collective, hjemsted Københavns Kommune,": "The association Copenhagen Pickleball Collective, registered in the Municipality of Copenhagen,",
   "Forkert e-mail eller adgangskode.": "Wrong email or password.",
   "Forlad ventelisten": "Leave the waitlist",

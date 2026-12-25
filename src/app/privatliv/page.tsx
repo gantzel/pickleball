@@ -34,7 +34,7 @@ export default function PrivacyPage() {
 
         <H2>{t("Dataansvarlig")}</H2>
         <p>
-          {t("Foreningen Copenhagen Pickleball Collective, hjemsted Københavns Kommune,")} <Fill>{t("CVR-nr., hvis foreningen har et")}</Fill>{t(". Kontakt om persondata:")} <Fill>e-mail</Fill>{t(". Bestyrelsen er ansvarlig for behandlingen, og kassereren fører medlemsregistret (vedtægternes § 7).")}
+          {t("Foreningen Copenhagen Pickleball Collective, hjemsted Københavns Kommune. Kontakt om persondata:")} <Fill>e-mail</Fill>{t(". Bestyrelsen er ansvarlig for behandlingen, og kassereren fører medlemsregistret (vedtægternes § 7).")}
         </p>
 
         <H2>{t("Hvilke oplysninger vi behandler")}</H2>
