@@ -25,16 +25,16 @@ export default function PrivacyPage() {
     <main className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
       <Link href="/" className="rounded-md"><Logo /></Link>
       <h1 className="mt-8 text-3xl font-bold">{t("Privatlivspolitik")}</h1>
-      <p className="mt-2 text-sm text-muted">{t("Senest opdateret 25. oktober 2026")}</p>
+      <p className="mt-2 text-sm text-muted">{t("Senest opdateret 25. december 2026")}</p>
 
       <div className="mt-6 space-y-3 text-[1.02rem] leading-relaxed">
         <p>
-          {t("Her kan du læse, hvilke personoplysninger Pickleball Copenhagen (PBCPH) behandler, når du bruger træningsplatformen, hvorfor vi gør det, og hvilke rettigheder du har.")}
+          {t("Her kan du læse, hvilke personoplysninger Copenhagen Pickleball Collective behandler, når du bruger træningsplatformen, hvorfor vi gør det, og hvilke rettigheder du har.")}
         </p>
 
         <H2>{t("Dataansvarlig")}</H2>
         <p>
-          {t("Foreningen Pickleball Copenhagen (PBCPH), hjemsted Københavns Kommune,")} <Fill>{t("CVR-nr., hvis foreningen har et")}</Fill>{t(". Kontakt om persondata:")} <Fill>e-mail</Fill>{t(". Bestyrelsen er ansvarlig for behandlingen, og kassereren fører medlemsregistret (vedtægternes § 7).")}
+          {t("Foreningen Copenhagen Pickleball Collective, hjemsted Københavns Kommune,")} <Fill>{t("CVR-nr., hvis foreningen har et")}</Fill>{t(". Kontakt om persondata:")} <Fill>e-mail</Fill>{t(". Bestyrelsen er ansvarlig for behandlingen, og kassereren fører medlemsregistret (vedtægternes § 7).")}
         </p>
 
         <H2>{t("Hvilke oplysninger vi behandler")}</H2>
@@ -48,6 +48,7 @@ export default function PrivacyPage() {
           <li><strong>{t("Notifikationer")}</strong>{t(", vi har sendt dig i appen eller på e-mail.")}</li>
           <li><strong>{t("Tekniske oplysninger:")}</strong> {t("login-sessioner (IP-adresse og browser), en log over hentninger fra DUPR og en log over administratorers handlinger.")}</li>
           <li><strong>{t("Spillesteder:")}</strong> {t("navn, telefon og e-mail på kontaktpersoner for klubber på kortet over spillesteder, som klubberne selv har offentliggjort eller har sagt ja til. Oplysningerne vises kun for medlemmer, der er logget ind, og fjernes, hvis personen beder om det.")}</li>
+          <li><strong>{t("Anmodninger om at fjerne et spillested:")}</strong> {t("navn, e-mail og eventuel begrundelse fra den, der beder om at få et sted fjernet fra kortet. Vi bruger dem kun til at tjekke anmodningen og give besked, når stedet er fjernet, og sletter dem sammen med stedet.")}</li>
         </ul>
 
         <H2>{t("Formål og retsgrundlag")}</H2>
@@ -70,6 +71,7 @@ export default function PrivacyPage() {
           <li>{t("Udsendelse af e-mails: Brevo SAS, Frankrig (EU).")}</li>
           <li>{t("Sikkerhedskopier af databasen og den automatiske baggrundsopgave: GitHub Inc. (Microsoft), USA.")}</li>
           <li>{t("DUPR (Dynamic Universal Pickleball Rating), som vi henter din rating fra med din tilladelse. DUPR behandler dine data efter sin egen privatlivspolitik.")}</li>
+          <li>{t("Kortet over spillesteder: kortbaggrunden hentes fra OpenFreeMap, og billeder af spillesteder vises direkte fra klubbernes egne hjemmesider eller Wikimedia Commons. Når du ser kortet, får de derfor din IP-adresse, som enhver hjemmeside gør.")}</li>
         </ul>
         <p>{t("Vi har databehandleraftaler med vores leverandører. Overføres data til lande uden for EU/EØS, sker det på grundlag af EU-Kommissionens standardkontraktbestemmelser eller en tilsvarende garanti.")}</p>
 
@@ -106,7 +108,7 @@ export default function PrivacyPage() {
         <p>{t("Skriv til")} <Fill>e-mail</Fill> {t("for at bruge dine rettigheder. Du kan også klage til Datatilsynet, datatilsynet.dk.")}</p>
 
         <H2>{t("Cookies")}</H2>
-        <p>{t("Vi bruger kun de cookies, der er nødvendige for at holde dig logget ind. Vi bruger ikke statistik- eller marketingcookies, og skrifttyper hentes ikke fra tredjeparter.")}</p>
+        <p>{t("Vi bruger kun de cookies, der er nødvendige for at holde dig logget ind og huske, om du har valgt dansk eller engelsk. Vi bruger ikke statistik- eller marketingcookies, og skrifttyper hentes ikke fra tredjeparter.")}</p>
       </div>
     </main>
   );
