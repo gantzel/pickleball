@@ -83,6 +83,7 @@ export function VenueExplorer({
     return venues.filter((v) => `${v.name} ${v.city ?? ""} ${v.address ?? ""}`.toLowerCase().includes(q)).slice(0, 8);
   }, [venues, query]);
   const current = venues.find((v) => v.id === selected) ?? null;
+  const approvedSorted = useMemo(() => venues.filter((v) => !v.pending).sort((a, b) => a.name.localeCompare(b.name, "da")), [venues]);
 
   const run = (fn: () => Promise<{ ok: boolean; message?: string }>, after?: () => void) =>
     start(async () => {
@@ -96,7 +97,10 @@ export function VenueExplorer({
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-xl">
           <h1 className="font-[family-name:var(--font-display)] text-[2.1rem] font-bold leading-tight sm:text-[2.5rem]">{title}</h1>
-          <p className="mt-1 text-muted">{intro}</p>
+          <p className="mt-1 text-muted">
+            {intro}{" "}
+            <button type="button" className="link" onClick={() => { setRemoving(true); setAdding(false); setShowRemovals(false); }}>{t("Skal et sted fjernes?")}</button>
+          </p>
           <Link
             href="/pickleball-i-tal"
             className="group mt-3 inline-flex items-center gap-2.5 rounded-full bg-court-deep py-1.5 pl-1.5 pr-4 text-sm text-[#f3f1e6] transition hover:bg-court"
@@ -169,7 +173,7 @@ export function VenueExplorer({
       <div className="relative left-1/2 h-[calc(100dvh-19rem)] min-h-[26rem] w-screen -translate-x-1/2 overflow-hidden border-t border-line md:h-[calc(100dvh-13.5rem)]">
         <VenueMap venues={onMap} selected={selected} onSelect={(id) => { setSelected(id); setAdding(false); setRemoving(false); setShowRemovals(false); }} picking={adding} pin={pin} onPick={setPin} onBackground={() => { setSelected(null); setRemoving(false); }} />
 
-        {current && !adding && !removing && (
+        {current && !adding && !removing && !showRemovals && (
           <Sheet key={current.id} label={current.name} onClose={() => setSelected(null)}>
             {current.image ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -219,9 +223,6 @@ export function VenueExplorer({
               {current.website && (
                 <a href={current.website} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm self-start">{t("Besøg {a}", { a: host(current.website) })}</a>
               )}
-              {!current.pending && !isAdmin && (
-                <button type="button" className="link self-start pt-1 text-xs text-muted" onClick={() => setRemoving(true)}>{t("Bed om at få stedet fjernet")}</button>
-              )}
               {isAdmin && (
                 <div className="space-y-2 border-t border-line pt-3">
                   {current.pending ? (
@@ -261,15 +262,23 @@ export function VenueExplorer({
           </Sheet>
         )}
 
-        {current && removing && (
-          <Sheet as="div" key={`rm-${current.id}`} label={t("Bed om at få stedet fjernet")} onClose={() => setRemoving(false)}>
+        {removing && (
+          <Sheet as="div" label={t("Bed om at få et sted fjernet")} onClose={() => setRemoving(false)}>
             <form action={rmAction} className="space-y-3 p-4">
               <div className="flex items-start justify-between gap-3">
-                <h2 className="font-[family-name:var(--font-display)] text-lg font-bold leading-snug">{t("Fjern {a} fra kortet", { a: current.name })}</h2>
+                <h2 className="font-[family-name:var(--font-display)] text-lg font-bold leading-snug">{t("Bed om at få et sted fjernet")}</h2>
                 <button type="button" className="link shrink-0 text-sm" onClick={() => setRemoving(false)}>{t("Annullér")}</button>
               </div>
-              <p className="text-sm text-muted">{t("Repræsenterer du stedet og vil have det fjernet? Send en anmodning. Vi tjekker den og fjerner stedet, og du får en mail, når det er sket.")}</p>
-              <input type="hidden" name="venueId" value={current.id} />
+              <p className="text-sm text-muted">{t("Repræsenterer du et sted og vil have det fjernet fra kortet? Send en anmodning. Vi tjekker den og fjerner stedet, og du får en mail, når det er sket.")}</p>
+              <div>
+                <label className="label" htmlFor="rm-venue">{t("Hvilket sted?")}</label>
+                <select id="rm-venue" name="venueId" required defaultValue={current && !current.pending ? current.id : ""} className="field">
+                  <option value="" disabled>{t("Vælg et sted")}</option>
+                  {approvedSorted.map((v) => (
+                    <option key={v.id} value={v.id}>{v.name}{v.city ? ` (${v.city})` : ""}</option>
+                  ))}
+                </select>
+              </div>
               <div className="absolute -left-[9999px]" aria-hidden="true">
                 <label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
               </div>

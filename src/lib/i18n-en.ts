@@ -1,9 +1,11 @@
 /* English translations. Keys are the Danish source text; {a}, {b}… are placeholders. */
 export const en: Record<string, string> = {
   "Fjernelser ({a})": "Removals ({a})",
-  "Bed om at få stedet fjernet": "Ask to have this place removed",
-  "Fjern {a} fra kortet": "Remove {a} from the map",
-  "Repræsenterer du stedet og vil have det fjernet? Send en anmodning. Vi tjekker den og fjerner stedet, og du får en mail, når det er sket.": "Do you represent this place and want it removed? Send a request. We check it and remove the place, and you get an email when it's done.",
+  "Skal et sted fjernes?": "Should a place be removed?",
+  "Bed om at få et sted fjernet": "Ask to have a place removed",
+  "Repræsenterer du et sted og vil have det fjernet fra kortet? Send en anmodning. Vi tjekker den og fjerner stedet, og du får en mail, når det er sket.": "Do you represent a place and want it removed from the map? Send a request. We check it and remove the place, and you get an email when it's done.",
+  "Hvilket sted?": "Which place?",
+  "Vælg et sted": "Choose a place",
   "Dit navn": "Your name",
   "Din e-mail": "Your email",
   "Hvorfor skal stedet fjernes? (valgfrit)": "Why should it be removed? (optional)",
