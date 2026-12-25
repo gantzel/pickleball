@@ -138,7 +138,7 @@ export default async function StatsPage() {
       </section>
 
       <p className="text-xs text-muted">
-        {t("Kilde: Historiske medlemstal for pickleball i danske foreninger, hele landet. Aldersgruppen 0–12 år er lagt sammen, fordi tallene er meget små.")}
+        {t("Kilde: DIF (Danmarks Idrætsforbund), medlemstal for pickleball i danske foreninger, hele landet. Aldersgruppen 0–12 år er lagt sammen, fordi tallene er meget små.")}
       </p>
     </div>
   );

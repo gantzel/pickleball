@@ -36,7 +36,7 @@ export const en: Record<string, string> = {
   "Medlemmer fordelt på alder, 2024 og 2025": "Members by age, 2024 and 2025",
   "Sådan fordeler de {a} spillere sig": "How the {a} players break down",
   "De {a}-årige er den største gruppe med {b} spillere.": "{a}-year-olds are the largest group with {b} players.",
-  "Kilde: Historiske medlemstal for pickleball i danske foreninger, hele landet. Aldersgruppen 0–12 år er lagt sammen, fordi tallene er meget små.": "Source: historical membership figures for pickleball in Danish clubs, all of Denmark. Ages 0–12 are combined because the numbers are very small.",
+  "Kilde: DIF (Danmarks Idrætsforbund), medlemstal for pickleball i danske foreninger, hele landet. Aldersgruppen 0–12 år er lagt sammen, fordi tallene er meget små.": "Source: DIF (the Danish sports confederation), membership figures for pickleball in Danish clubs, all of Denmark. Ages 0–12 are combined because the numbers are very small.",
   "Foto: {a}": "Photo: {a}",
   "Henter…": "Fetching…",
   "Hent billeder fra hjemmesider ({a})": "Fetch pictures from websites ({a})",

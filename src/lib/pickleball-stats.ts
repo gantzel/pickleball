@@ -1,4 +1,4 @@
-/** Members of Danish pickleball clubs by age group (association membership figures, 2024 and 2025). */
+/** Members of Danish pickleball clubs by age group (DIF membership figures, 2024 and 2025). */
 export const GROUPS = [
   { age: "0–12", a: 29, b: 52 },
   { age: "13–18", a: 109, b: 73 },
