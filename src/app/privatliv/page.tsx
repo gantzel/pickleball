@@ -13,10 +13,6 @@ export async function generateMetadata() {
  * before launch (legal entity, contact, processors). Retention periods are
  * read from the same constants the deletion job uses.
  */
-function Fill({ children }: { children: React.ReactNode }) {
-  return <mark className="rounded bg-wait-soft px-1 text-wait">[{children}]</mark>;
-}
-
 const H2 = ({ children }: { children: React.ReactNode }) => <h2 className="pt-4 text-xl font-bold">{children}</h2>;
 
 export default function PrivacyPage() {
@@ -34,7 +30,7 @@ export default function PrivacyPage() {
 
         <H2>{t("Dataansvarlig")}</H2>
         <p>
-          {t("Foreningen Copenhagen Pickleball Collective, hjemsted Københavns Kommune. Kontakt om persondata:")} <Fill>e-mail</Fill>{t(". Bestyrelsen er ansvarlig for behandlingen, og kassereren fører medlemsregistret (vedtægternes § 7).")}
+          {t("Copenhagen Pickleball Collective drives af Rikke Gantzel, Københavns Kommune, som er dataansvarlig for platformen. Kontakt om persondata:")} <a className="link" href="mailto:hej@rikkegantzel.com">hej@rikkegantzel.com</a>.
         </p>
 
         <H2>{t("Hvilke oplysninger vi behandler")}</H2>
@@ -105,7 +101,7 @@ export default function PrivacyPage() {
           <li>{t("få dine oplysninger udleveret i et maskinlæsbart format (dataportabilitet).")}</li>
           <li>{t("gøre indsigelse mod behandling, der sker på grundlag af legitim interesse, og få behandlingen begrænset.")}</li>
         </ul>
-        <p>{t("Skriv til")} <Fill>e-mail</Fill> {t("for at bruge dine rettigheder. Du kan også klage til Datatilsynet, datatilsynet.dk.")}</p>
+        <p>{t("Skriv til")} <a className="link" href="mailto:hej@rikkegantzel.com">hej@rikkegantzel.com</a> {t("for at bruge dine rettigheder. Du kan også klage til Datatilsynet, datatilsynet.dk.")}</p>
 
         <H2>{t("Cookies")}</H2>
         <p>{t("Vi bruger kun de cookies, der er nødvendige for at holde dig logget ind og huske, om du har valgt dansk eller engelsk. Vi bruger ikke statistik- eller marketingcookies, og skrifttyper hentes ikke fra tredjeparter.")}</p>
