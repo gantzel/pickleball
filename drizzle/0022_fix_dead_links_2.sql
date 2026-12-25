@@ -1,0 +1,4 @@
+-- New links for pages that were gone (404); clear the share image so it is looked up again.
+UPDATE "venue" SET "website" = 'https://www.rskulturcenter.dk/moeder-og-kurser/faciliteter', "preview_image_url" = NULL, "preview_kind" = NULL, "preview_credit" = NULL, "preview_checked_at" = NULL, "updated_at" = now() WHERE "name" = 'Ringkøbing-Skjern Kulturcenter';--> statement-breakpoint
+UPDATE "venue" SET "website" = 'https://treldegi.dk/pickleball.php', "preview_image_url" = NULL, "preview_kind" = NULL, "preview_credit" = NULL, "preview_checked_at" = NULL, "updated_at" = now() WHERE "name" = 'Trelde Gymnastik Og Idrætsforening';--> statement-breakpoint
+UPDATE "venue" SET "website" = 'https://www.tst-tilst.dk/klub/tst-aktiv-center/sider/senioridraet', "preview_image_url" = NULL, "preview_kind" = NULL, "preview_credit" = NULL, "preview_checked_at" = NULL, "updated_at" = now() WHERE "name" = 'Tst Aktiv Center';
