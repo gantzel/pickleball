@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { checkVenueLinks, type LinkProblem } from "@/server/link-check";
 import { toActionResult, type ActionResult } from "@/lib/errors";
 import { getCurrentUser, requireAdminUser, toActor } from "@/server/current-user";
 import { deleteVenue, fetchVenuePreviews, handleRemovalRequest, requestVenueRemoval, reviewVenue, setVenueImage, submitVenue } from "@/server/venues";
@@ -68,4 +69,9 @@ export async function handleRemovalRequestAction(id: string, remove: boolean): P
   const res = await toActionResult(() => handleRemovalRequest(actor, id, remove), remove ? "Spillestedet er fjernet, og personen har fået besked." : "Anmodningen er afvist.");
   revalidatePath("/spillesteder");
   return res;
+}
+
+export async function checkVenueLinksAction(): Promise<ActionResult<{ checked: number; problems: LinkProblem[] }>> {
+  const actor = toActor(await requireAdminUser());
+  return toActionResult(() => checkVenueLinks(actor));
 }

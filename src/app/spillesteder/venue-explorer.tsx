@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useActionState, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { deleteVenueAction, fetchVenuePreviewsAction, handleRemovalRequestAction, requestVenueRemovalAction, reviewVenueAction, setVenueImageAction, submitVenueAction } from "@/app/actions/venues";
+import { checkVenueLinksAction, deleteVenueAction, fetchVenuePreviewsAction, handleRemovalRequestAction, requestVenueRemovalAction, reviewVenueAction, setVenueImageAction, submitVenueAction } from "@/app/actions/venues";
 import { FormMessage } from "@/components/form-message";
 import { formatNumber } from "@/lib/format";
 import { useT } from "@/lib/i18n-react";
@@ -48,6 +48,8 @@ export function VenueExplorer({
   const [state, formAction, saving] = useActionState(submitVenueAction, null);
   const [removing, setRemoving] = useState(false);
   const [showRemovals, setShowRemovals] = useState(false);
+  const [links, setLinks] = useState<{ checked: number; problems: { id: string; name: string; website: string; problem: string; certain: boolean }[] } | null>(null);
+  const [checking, startCheck] = useTransition();
   const [rmState, rmAction, rmSaving] = useActionState(requestVenueRemovalAction, null);
   const [busy, start] = useTransition();
   const [note, setNote] = useState<string | null>(null);
@@ -241,6 +243,22 @@ export function VenueExplorer({
               {busy ? t("Henter…") : t("Hent billeder fra hjemmesider ({a})", { a: uncheckedSites })}
             </button>
           )}
+          {isAdmin && (
+            <button
+              type="button"
+              className="btn btn-secondary"
+              disabled={checking}
+              onClick={() =>
+                startCheck(async () => {
+                  const r = await checkVenueLinksAction();
+                  if (r.ok && r.data) { setLinks(r.data); setSelected(null); setAdding(false); setRemoving(false); setShowRemovals(false); }
+                  else setNote(r.message ? t(r.message) : null);
+                })
+              }
+            >
+              {checking ? t("Tjekker links…") : t("Tjek links")}
+            </button>
+          )}
           {isAdmin && pendingCount > 0 && (
             <button type="button" aria-pressed={onlyPending} onClick={() => setOnlyPending((x) => !x)} className={`btn ${onlyPending ? "btn-primary" : "btn-secondary"}`}>
               {t("Forslag ({a})", { a: pendingCount })}
@@ -301,6 +319,31 @@ export function VenueExplorer({
               <button className="btn btn-primary btn-sm" disabled={rmSaving}>{rmSaving ? t("Sender…") : t("Send anmodning")}</button>
               <FormMessage state={rmState} />
             </form>
+          </Sheet>
+        )}
+
+        {isAdmin && links && !adding && !removing && !showRemovals && !current && (
+          <Sheet as="div" label={t("Tjek af links")} onClose={() => setLinks(null)}>
+            <div className="space-y-3 p-4">
+              <div className="flex items-center justify-between">
+                <h2 className="font-[family-name:var(--font-display)] text-lg font-bold">{t("Tjek af links")}</h2>
+                <button type="button" className="link text-sm" onClick={() => setLinks(null)}>{t("Luk")}</button>
+              </div>
+              <p className="text-sm text-muted">
+                {links.problems.length === 0
+                  ? t("Alle {a} links virker.", { a: links.checked })
+                  : t("{a} links tjekket. {b} ser ud til at have problemer.", { a: links.checked, b: links.problems.length })}
+              </p>
+              <ul className="space-y-2">
+                {links.problems.map((p) => (
+                  <li key={p.id} className="rounded-[12px] bg-paper p-3 text-sm">
+                    <button type="button" className="link font-semibold" onClick={() => { setLinks(null); setSelected(p.id); }}>{p.name}</button>
+                    <p className={p.certain ? "font-medium text-alert" : "text-wait"}>{t(p.problem)}</p>
+                    <a href={p.website} target="_blank" rel="noopener noreferrer" className="link break-all text-xs text-muted">{p.website}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </Sheet>
         )}
 
