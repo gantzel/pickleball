@@ -27,7 +27,7 @@ export default async function LevelsPage() {
         <section className="panel mb-6 p-5">
           <h2 className="mb-2 text-lg font-bold">{t("Kom i gang")}</h2>
           <p className="mb-4 text-sm text-muted">
-            {t("Opret klubbens struktur med ét klik: Level 1–3, Kamphold, Børnehold, Social Play og DUPR-events. Du kan rette alt bagefter.")}
+            {t("Opret strukturen med ét klik: Level 1–3, Kamphold, Børnehold, Social Play og DUPR-events. Du kan rette alt bagefter.")}
           </p>
           <StandardStructureButton />
         </section>

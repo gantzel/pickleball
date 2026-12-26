@@ -30,7 +30,7 @@ export function MyProgrammes({ items, verified, compact = false }: { items: MyPr
           ))}
         </ul>
       ) : (
-        <p className="mt-2 text-sm text-muted">{t("Klubben har ikke oprettet hold endnu.")}</p>
+        <p className="mt-2 text-sm text-muted">{t("Der er ikke oprettet hold endnu.")}</p>
       )}
       {!verified && (
         <p className="mt-3 text-sm text-muted">

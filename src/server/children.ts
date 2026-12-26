@@ -32,7 +32,7 @@ function parseChild(raw: unknown, now = new Date()) {
   const p = ChildInput.safeParse(raw);
   if (!p.success) throw new DomainError("VALIDATION", p.error.issues[0]?.message ?? "Ugyldige oplysninger");
   const age = currentYear(now) - p.data.birthYear;
-  if (age < MIN_CHILD_AGE) throw new DomainError("VALIDATION", `Man skal være mindst ${MIN_CHILD_AGE} år for at blive medlem af klubben.`);
+  if (age < MIN_CHILD_AGE) throw new DomainError("VALIDATION", `Man skal være mindst ${MIN_CHILD_AGE} år for at blive medlem.`);
   if (age > MAX_CHILD_AGE) throw new DomainError("VALIDATION", "Er barnet fyldt 18, skal det have sin egen konto.");
   return p.data;
 }

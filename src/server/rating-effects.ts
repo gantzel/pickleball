@@ -104,7 +104,7 @@ export async function applyRatingEffects(userId: string, previous: number | null
         await notify(tx, effects, userId, {
           type: "BOOKING_RELEASED_RATING",
           title: "Din booking er frigivet",
-          body: `Din opdaterede rating (${formatRating(rating)}) ligger uden for ${label} (${range}). Ifølge klubbens regler er pladsen givet videre. Kontakt træneren, hvis du har spørgsmål.`,
+          body: `Din opdaterede rating (${formatRating(rating)}) ligger uden for ${label} (${range}). Ifølge reglerne er pladsen givet videre. Kontakt træneren, hvis du har spørgsmål.`,
           link: `/traeninger/${locked.id}`,
         });
         await audit(tx, { actorId: null, action: "booking.release_rating", targetType: "booking", targetId: cur.id, metadata: { rating, sessionId: locked.id } });

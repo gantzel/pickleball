@@ -84,7 +84,7 @@ export async function deleteLevelAction(id: string): Promise<ActionResult> {
 
 export async function applyStandardStructureAction(): Promise<ActionResult> {
   const actor = toActor(await requireAdminUser());
-  const res = await toActionResult(() => applyStandardStructure(actor), "Klubbens hold er oprettet.");
+  const res = await toActionResult(() => applyStandardStructure(actor), "Holdene er oprettet.");
   refreshAdmin();
   return res as ActionResult;
 }

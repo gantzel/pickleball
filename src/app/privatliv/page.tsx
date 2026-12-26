@@ -51,13 +51,13 @@ export default function PrivacyPage() {
         <ul className="list-disc space-y-1 pl-5">
           <li>{t("At give dig adgang til at booke træninger på de hold, du har adgang til, administrere ventelister og registrere fremmøde. Retsgrundlag: dit medlemskab og brugen af platformen (GDPR art. 6, stk. 1, litra b).")}</li>
           <li>{t("At sende dig beskeder om bookinger, ledige pladser og ændringer i din rating. E-mails kan slås fra under Profil; beskeder i appen er en del af tjenesten.")}</li>
-          <li>{t("Sikkerhed, fejlsøgning og dokumentation af ændringer (logs). Retsgrundlag: klubbens legitime interesse i en sikker og korrekt drift (art. 6, stk. 1, litra f).")}</li>
+          <li>{t("Sikkerhed, fejlsøgning og dokumentation af ændringer (logs). Retsgrundlag: vores legitime interesse i en sikker og korrekt drift (art. 6, stk. 1, litra f).")}</li>
         </ul>
         <p>{t("Vi bruger ikke dine oplysninger til markedsføring og sælger dem ikke.")}</p>
 
         <H2>{t("Hvem kan se dine oplysninger")}</H2>
         <p>
-          {t("Du kan se dine egne oplysninger. Klubbens administratorer kan se medlemmers navne, e-mails, ratings, bookinger og fremmøde — og navn og fødselsår på børn, der er tilmeldt — for at kunne planlægge træninger. Andre medlemmer kan ikke se din rating eller hvem der er tilmeldt. Profilbilleder vises kun for medlemmer, der er logget ind.")}
+          {t("Du kan se dine egne oplysninger. Administratorerne hos Copenhagen Pickleball Collective kan se medlemmers navne, e-mails, ratings, bookinger og fremmøde — og navn og fødselsår på børn, der er tilmeldt — for at kunne planlægge træninger. Andre medlemmer kan ikke se din rating eller hvem der er tilmeldt. Profilbilleder vises kun for medlemmer, der er logget ind.")}
         </p>
 
         <H2>{t("Databehandlere og modtagere")}</H2>
@@ -84,12 +84,12 @@ export default function PrivacyPage() {
 
         <H2>{t("Når du sletter din konto")}</H2>
         <p>
-          {t("Du kan slette din konto under Profil. Navn, e-mail, profilbillede, adgangskode, DUPR-forbindelse, ratinghistorik, notifikationer og milepæle slettes med det samme, og kommende bookinger afmeldes. Tidligere fremmøde bevares uden navn i klubbens statistik og kan ikke føres tilbage til dig.")}
+          {t("Du kan slette din konto under Profil. Navn, e-mail, profilbillede, adgangskode, DUPR-forbindelse, ratinghistorik, notifikationer og milepæle slettes med det samme, og kommende bookinger afmeldes. Tidligere fremmøde bevares uden navn i vores statistik og kan ikke føres tilbage til dig.")}
         </p>
 
         <H2>{t("Børn og alder")}</H2>
         <p>
-          {t("Man kan være medlem af klubben fra 11 år. Børn under 18 har ikke deres eget login: en forælder tilføjer barnet på sin profil og booker for det. Barnets navn vises for trænere og administratorer på deltagerlister med mærket &quot;Barn&quot; og forælderen som kontakt. Vi gemmer kun fødselsåret, ikke den fulde fødselsdato. Fjerner du barnet, eller sletter du din konto, slettes barnets oplysninger og bookinger.")}
+          {t("Man kan være medlem af Copenhagen Pickleball Collective fra 11 år. Børn under 18 har ikke deres eget login: en forælder tilføjer barnet på sin profil og booker for det. Barnets navn vises for trænere og administratorer på deltagerlister med mærket &quot;Barn&quot; og forælderen som kontakt. Vi gemmer kun fødselsåret, ikke den fulde fødselsdato. Fjerner du barnet, eller sletter du din konto, slettes barnets oplysninger og bookinger.")}
         </p>
 
         <H2>{t("Dine rettigheder")}</H2>

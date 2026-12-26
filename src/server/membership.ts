@@ -36,11 +36,11 @@ export function membershipState(u: Pick<User, "role" | "membershipStatus" | "pai
 export function membershipMessage(state: MembershipState): string {
   switch (state) {
     case "PENDING":
-      return at("Din konto afventer godkendelse fra klubben. Du kan booke, så snart dit medlemskab er godkendt.");
+      return at("Din konto afventer godkendelse. Du kan booke, så snart dit medlemskab er godkendt.");
     case "LAPSED":
       return at("Dit kontingent er udløbet. Kontakt kassereren, så du kan booke igen.");
     case "ENDED":
-      return at("Dit medlemskab er afsluttet. Kontakt klubben, hvis du vil være medlem igen.");
+      return at("Dit medlemskab er afsluttet. Kontakt os, hvis du vil være medlem igen.");
     case "ACTIVE":
       return at("Aktivt medlem.");
   }

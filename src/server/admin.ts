@@ -168,7 +168,7 @@ export async function countTestSessions() {
 export async function createTestSessions(actor: Actor, now = new Date()) {
   requireAdmin(actor);
   const programmes = await db.select().from(trainingLevel).orderBy(asc(trainingLevel.sortOrder), asc(trainingLevel.name));
-  if (!programmes.length) throw new DomainError("CONFLICT", "Opret klubbens hold først (Admin → Hold).");
+  if (!programmes.length) throw new DomainError("CONFLICT", "Opret holdene først (Admin → Hold).");
   if ((await countTestSessions()) > 0) throw new DomainError("CONFLICT", "Der findes allerede testtræninger. Slet dem først, hvis du vil starte forfra.");
 
   // Two per programme a month for the coming year: every other week, on the
@@ -531,7 +531,7 @@ export async function setMemberRole(actor: Actor, userId: string, role: "MEMBER"
     if (!target) throw new DomainError("NOT_FOUND", "Medlemmet findes ikke.");
     if (target.role === role) return;
     if (role === "MEMBER" && admins.filter((a) => a.id !== userId).length === 0) {
-      throw new DomainError("CONFLICT", "Klubben skal have mindst én administrator.");
+      throw new DomainError("CONFLICT", "Der skal være mindst én administrator.");
     }
     await tx.update(user).set({ role }).where(eq(user.id, userId));
     await audit(tx, { actorId: actor.id, action: role === "ADMIN" ? "role.grant_admin" : "role.revoke_admin", targetType: "user", targetId: userId, metadata: { via: "admin_ui" } });

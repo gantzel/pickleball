@@ -311,7 +311,7 @@ export function StandardStructureButton() {
   return (
     <div className="flex flex-wrap items-center gap-3">
       <button className="btn btn-primary" disabled={pending} onClick={() => start(async () => setState(await applyStandardStructureAction()))}>
-        {t("Opret klubbens hold")}
+        {t("Opret holdene")}
       </button>
       <FormMessage state={state} />
     </div>
@@ -605,7 +605,7 @@ export function LevelImageForm({ levelId, imageKey, color }: { levelId: string; 
         <input type="hidden" name="levelId" value={levelId} />
         <label htmlFor={`li-${levelId}`} className="label">{t("Billede til træningskort")}</label>
         <input id={`li-${levelId}`} name="image" type="file" accept="image/jpeg,image/png,image/webp" className="block w-full text-sm" />
-        <p className="hint">{t("Vises øverst på holdets træninger. Beskæres til 16:9. Brug kun billeder, klubben har ret til at bruge — og spørg folk på billedet.")}</p>
+        <p className="hint">{t("Vises øverst på holdets træninger. Beskæres til 16:9. Brug kun billeder, vi har ret til at bruge — og spørg folk på billedet.")}</p>
         <div className="flex flex-wrap items-center gap-2">
           <SubmitButton className="btn btn-secondary">{t("Upload billede")}</SubmitButton>
           {imageKey && (

@@ -19,7 +19,7 @@ export async function generateMetadata() {
 
 const ERRORS: Record<string, string> = {
   INTEGRATION_UNAVAILABLE: "DUPR-forbindelsen er ikke aktiveret endnu.",
-  CONFLICT: "Denne DUPR-profil er allerede koblet til en anden konto. Kontakt klubben, hvis det er en fejl.",
+  CONFLICT: "Denne DUPR-profil er allerede koblet til en anden konto. Kontakt os, hvis det er en fejl.",
   VALIDATION: "Tilkoblingen kunne ikke gennemføres. Prøv igen.",
   RATE_LIMITED: "For mange forsøg. Vent lidt og prøv igen.",
   INTERNAL: "Noget gik galt under tilkoblingen. Prøv igen.",
@@ -72,7 +72,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
 
         {!integ.active ? (
           <p>
-            {t("Forbindelsen til DUPR er ikke aktiveret endnu. Klubben afventer adgang til DUPR&apos;s officielle integration. Indtil da kan ratings ikke verificeres, og din rating kan ikke indtastes manuelt.")}
+            {t("Forbindelsen til DUPR er ikke aktiveret endnu. Vi afventer adgang til DUPR&apos;s officielle integration. Indtil da kan ratings ikke verificeres, og din rating kan ikke indtastes manuelt.")}
           </p>
         ) : link ? (
           <>
@@ -141,14 +141,14 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
           </>
         )}
         <p className="text-sm text-muted">
-          {t("Problemer med DUPR-forbindelsen, din rating eller en kamp?")} <Link href="/kontakt" className="link">{t("Kontakt klubbens support")}</Link>.
+          {t("Problemer med DUPR-forbindelsen, din rating eller en kamp?")} <Link href="/kontakt" className="link">{t("Kontakt support")}</Link>.
         </p>
       </section>
 
       <section id="boern" aria-labelledby="kids-h" className="panel scroll-mt-24 space-y-4 p-5 sm:p-6">
         <h2 id="kids-h" className="text-xl font-bold">{t("Mine børn")}</h2>
         <p className="max-w-[62ch] text-sm">
-          {t("Har du børn i klubben, booker du for dem herfra med dit eget login. Barnets navn står på holdets deltagerliste, og du står som forælder. Man kan være medlem fra")} {MIN_CHILD_AGE} {t("år. Vi gemmer kun navn og fødselsår.")}
+          {t("Har du børn, der er medlemmer, booker du for dem herfra med dit eget login. Barnets navn står på holdets deltagerliste, og du står som forælder. Man kan være medlem fra")} {MIN_CHILD_AGE} {t("år. Vi gemmer kun navn og fødselsår.")}
         </p>
         {kids.length > 0 && (
           <ul className="space-y-4">
@@ -181,7 +181,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
       <section aria-labelledby="del-h" className="panel space-y-3 border-alert/30 p-5 sm:p-6">
         <h2 id="del-h" className="text-xl font-bold">{t("Slet konto")}</h2>
         <p className="max-w-[62ch] text-sm">
-          {t("Dit navn, din e-mail, dit billede, din DUPR-forbindelse og dine ratingdata slettes med det samme. Kommende bookinger afmeldes, og pladserne gives videre. Tidligere fremmøde bevares anonymt i klubbens statistik og kan ikke føres tilbage til dig.")}
+          {t("Dit navn, din e-mail, dit billede, din DUPR-forbindelse og dine ratingdata slettes med det samme. Kommende bookinger afmeldes, og pladserne gives videre. Tidligere fremmøde bevares anonymt i vores statistik og kan ikke føres tilbage til dig.")}
         </p>
         <DeleteAccountForm />
       </section>

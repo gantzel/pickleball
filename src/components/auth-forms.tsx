@@ -80,7 +80,7 @@ export function LoginForm() {
       <ErrorText text={error} />
       <button className="btn btn-primary w-full" disabled={pending}>{pending ? t("Logger ind…") : t("Log ind")}</button>
       <p className="text-center text-sm">
-        {t("Ny i klubben?")} <Link href="/opret" className="link">{t("Opret en konto")}</Link>
+        {t("Ny her?")} <Link href="/opret" className="link">{t("Opret en konto")}</Link>
       </p>
     </form>
   );

@@ -74,7 +74,7 @@ export async function completeLink(actor: Actor, params: URLSearchParams) {
     .from(duprLink)
     .where(and(eq(duprLink.provider, provider.key), eq(duprLink.externalId, identity.externalId)));
   if (taken && taken.userId !== actor.id) {
-    throw new DomainError("CONFLICT", "Denne DUPR-profil er allerede koblet til en anden konto. Kontakt klubben, hvis det er en fejl.");
+    throw new DomainError("CONFLICT", "Denne DUPR-profil er allerede koblet til en anden konto. Kontakt os, hvis det er en fejl.");
   }
 
   const tokens = identity.credentials

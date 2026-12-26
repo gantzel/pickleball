@@ -64,7 +64,7 @@ export default async function Dashboard() {
 
       {!integ.active && (
         <p className="rounded-[12px] border border-line bg-surface p-4 text-sm">
-          {t("Forbindelsen til DUPR er ikke aktiveret endnu, så ingen ratings kan verificeres, og rating-begrænsede træninger kan ikke bookes. Klubben arbejder på det.")}
+          {t("Forbindelsen til DUPR er ikke aktiveret endnu, så ingen ratings kan verificeres, og rating-begrænsede træninger kan ikke bookes. Vi arbejder på det.")}
         </p>
       )}
 

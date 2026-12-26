@@ -108,7 +108,7 @@ export function ProfileHero(p: ProfileHeroProps) {
             )}
           </div>
           <div className="min-w-0 px-3 sm:border-l sm:border-white/20">
-            <p className={LABEL}>{t("Rang i klubben")}</p>
+            <p className={LABEL}>{t("Rang blandt medlemmer")}</p>
             <p className={`num ${VALUE}`}>
               <span className="text-[clamp(2.2rem,6vw,3rem)] font-extrabold leading-none">{p.clubRank ? `#${p.clubRank.rank}` : "–"}</span>
             </p>
