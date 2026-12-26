@@ -89,7 +89,7 @@ export default function PrivacyPage() {
 
         <H2>{t("Børn og alder")}</H2>
         <p>
-          {t("Man kan være medlem af Copenhagen Pickleball Collective fra 11 år. Børn under 18 har ikke deres eget login: en forælder tilføjer barnet på sin profil og booker for det. Barnets navn vises for trænere og administratorer på deltagerlister med mærket &quot;Barn&quot; og forælderen som kontakt. Vi gemmer kun fødselsåret, ikke den fulde fødselsdato. Fjerner du barnet, eller sletter du din konto, slettes barnets oplysninger og bookinger.")}
+          {t("Man kan være medlem af Copenhagen Pickleball Collective fra 11 år. Børn under 18 har ikke deres eget login: en forælder tilføjer barnet på sin profil og booker for det. Barnets navn vises for trænere og administratorer på deltagerlister med mærket \"Barn\" og forælderen som kontakt. Vi gemmer kun fødselsåret, ikke den fulde fødselsdato. Fjerner du barnet, eller sletter du din konto, slettes barnets oplysninger og bookinger.")}
         </p>
 
         <H2>{t("Dine rettigheder")}</H2>

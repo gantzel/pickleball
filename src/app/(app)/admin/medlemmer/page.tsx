@@ -72,7 +72,7 @@ export default async function Members({ searchParams }: { searchParams: Promise<
         <button className="btn btn-secondary">{t("Søg")}</button>
       </form>
       {tab.key === "afventer" && rows.length > 0 && (
-        <p className="mb-3 text-sm text-muted">{t("&quot;Godkend&quot; gør medlemmet aktivt med kontingent betalt til")} {dateFmt.format(new Date(`${suggested}T00:00:00Z`))}{t(". Du kan ændre datoen på medlemmets side.")}</p>
+        <p className="mb-3 text-sm text-muted">{t("\"Godkend\" gør medlemmet aktivt med kontingent betalt til")} {dateFmt.format(new Date(`${suggested}T00:00:00Z`))}{t(". Du kan ændre datoen på medlemmets side.")}</p>
       )}
       <ul className="panel divide-y divide-line">
         {rows.map((m) => {

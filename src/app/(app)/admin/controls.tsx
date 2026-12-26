@@ -284,7 +284,7 @@ export function LevelForm({ level, nextSort = 0 }: { level?: LevelValues; nextSo
       {kind !== "JUNIOR" && (
         <label className="flex min-h-11 items-center gap-2 text-sm sm:col-span-3">
           <input type="checkbox" name="requiresDuprPremium" defaultChecked={level?.requiresDuprPremium ?? false} className="h-5 w-5" />
-          {t("Kræver DUPR+ (kun medlemmer med DUPR&apos;s premium-abonnement kan booke)")}
+          {t("Kræver DUPR+ (kun medlemmer med DUPR's premium-abonnement kan booke)")}
         </label>
       )}
       <div className="sm:col-span-3">

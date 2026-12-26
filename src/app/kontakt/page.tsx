@@ -30,7 +30,7 @@ export default function ContactPage() {
             <a href={`mailto:${email}`} className="link text-lg font-semibold">{email}</a>
           </p>
         <p className="text-sm text-muted">
-          {t("Vi svarer normalt inden for et par dage. Spørgsmål om selve DUPR-kontoen (log ind, adgangskode, sletning af konto) håndteres af DUPR&apos;s egen support.")}
+          {t("Vi svarer normalt inden for et par dage. Spørgsmål om selve DUPR-kontoen (log ind, adgangskode, sletning af konto) håndteres af DUPR's egen support.")}
         </p>
       </div>
     </main>

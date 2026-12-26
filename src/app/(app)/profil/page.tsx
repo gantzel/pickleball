@@ -72,7 +72,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
 
         {!integ.active ? (
           <p>
-            {t("Forbindelsen til DUPR er ikke aktiveret endnu. Vi afventer adgang til DUPR&apos;s officielle integration. Indtil da kan ratings ikke verificeres, og din rating kan ikke indtastes manuelt.")}
+            {t("Forbindelsen til DUPR er ikke aktiveret endnu. Vi afventer adgang til DUPR's officielle integration. Indtil da kan ratings ikke verificeres, og din rating kan ikke indtastes manuelt.")}
           </p>
         ) : link ? (
           <>
