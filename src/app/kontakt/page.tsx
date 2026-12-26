@@ -1,6 +1,4 @@
 import { getT, useT } from "@/lib/i18n-react";
-import Link from "next/link";
-import { Logo } from "@/components/logo";
 import { env } from "@/lib/env";
 
 export async function generateMetadata() {
@@ -14,9 +12,8 @@ export default function ContactPage() {
   const t = useT();
   const email = env().SUPPORT_EMAIL ?? env().MAIL_REPLY_TO ?? "hej@rikkegantzel.com";
   return (
-    <main className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
-      <Link href="/" className="rounded-md"><Logo /></Link>
-      <h1 className="mt-8 text-3xl font-bold">{t("Kontakt og support")}</h1>
+    <article>
+      <h1 className="text-3xl font-bold">{t("Kontakt og support")}</h1>
       <div className="mt-6 space-y-4 text-[1.02rem] leading-relaxed">
         <p>{t("Skriv til Copenhagen Pickleball Collective, hvis du har spørgsmål om:")}</p>
         <ul className="list-disc space-y-1 pl-6">
@@ -33,6 +30,6 @@ export default function ContactPage() {
           {t("Vi svarer normalt inden for et par dage. Spørgsmål om selve DUPR-kontoen (log ind, adgangskode, sletning af konto) håndteres af DUPR's egen support.")}
         </p>
       </div>
-    </main>
+    </article>
   );
 }

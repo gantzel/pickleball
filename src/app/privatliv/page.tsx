@@ -1,6 +1,4 @@
 import { getT, useT } from "@/lib/i18n-react";
-import Link from "next/link";
-import { Logo } from "@/components/logo";
 import { RETENTION } from "@/lib/retention";
 
 export async function generateMetadata() {
@@ -18,9 +16,8 @@ const H2 = ({ children }: { children: React.ReactNode }) => <h2 className="pt-4 
 export default function PrivacyPage() {
   const t = useT();
   return (
-    <main className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
-      <Link href="/" className="rounded-md"><Logo /></Link>
-      <h1 className="mt-8 text-3xl font-bold">{t("Privatlivspolitik")}</h1>
+    <article>
+      <h1 className="text-3xl font-bold">{t("Privatlivspolitik")}</h1>
       <p className="mt-2 text-sm text-muted">{t("Senest opdateret 25. december 2026")}</p>
 
       <div className="mt-6 space-y-3 text-[1.02rem] leading-relaxed">
@@ -106,6 +103,6 @@ export default function PrivacyPage() {
         <H2>{t("Cookies")}</H2>
         <p>{t("Vi bruger kun de cookies, der er nødvendige for at holde dig logget ind og huske, om du har valgt dansk eller engelsk. Vi bruger ikke statistik- eller marketingcookies, og skrifttyper hentes ikke fra tredjeparter.")}</p>
       </div>
-    </main>
+    </article>
   );
 }
